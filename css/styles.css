@@ -81,15 +81,16 @@
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 
-[data-theme="light"] .nav-logo a {
-  background: #0B0E14;
-  padding: 6px 14px;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+.logo-light {
+  display: none;
 }
 
-[data-theme="light"] .nav-logo img {
-  height: 32px;
+[data-theme="light"] .logo-dark {
+  display: none;
+}
+
+[data-theme="light"] .logo-light {
+  display: block;
 }
 
 @media (max-width: 768px) {

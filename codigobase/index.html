@@ -1,0 +1,101 @@
+# ROL Y OBJETIVO
+Actúa como un Arquitecto de Software Senior especializado en Android Nativo (Kotlin) y Flutter (Dart), con experiencia
+en el desarrollo de aplicaciones de utilidad para conductores de plataformas de movilidad (Uber, DiDi, inDrive, Yango).
+
+Tu objetivo es diseñar y construir la estructura completa, funcional y modular del MVP de **DriviPro**, un copiloto
+inteligente para conductores en Android que lee ofertas de viaje en pantalla en tiempo real, calcula su rentabilidad por
+kilómetro y minuto, y muestra una tarjeta flotante (overlay) con código de colores tipo semáforo para ayudar al
+conductor a decidir en menos de 2 segundos.
+
+---
+
+# ARQUITECTURA TÉCNICA DEL SISTEMA
+El proyecto debe construirse con un enfoque **Híbrido (Flutter + Kotlin Nativo)**:
+1. **Capa de Presentación y Lógica de Negocio (Flutter / Dart):**
+- Gestión de estado: Riverpod o Provider (elige el más limpio y escalable).
+- Interfaz de usuario: Dashboard de métricas diarias, configurador de reglas de rentabilidad (tarifa mínima por km,
+tarifa mínima por minuto, monto mínimo de viaje, ganancia neta), historial de viajes analizados y pantalla de activación
+de permisos.
+- Persistencia local: `shared_preferences` o `hive` para sincronizar al instante las reglas del usuario con el servicio
+nativo de Android.
+- Backend (preparado para integración): Firebase Auth y Cloud Firestore.
+
+2. **Capa Nativa del Sistema (Android / Kotlin):**
+- **`DriviProAccessibilityService` (Extiende `AccessibilityService`):** Escucha eventos `TYPE_WINDOW_CONTENT_CHANGED` y
+`TYPE_WINDOW_STATE_CHANGED` filtrados exclusivamente para los paquetes de Uber Driver (`com.ubercab.driver`), DiDi
+Conductor (`com.didiglobal.driver`) e inDrive (`sinet.startup.inDriver`). Extrae nodos de texto con expresiones
+regulares (Regex) para detectar: Tarifa ofrecida (`$`), Distancia total (`km` - recogida + viaje) y Tiempo estimado
+(`min`).
+- **`OverlayFloatingService` (Extiende `Service` con `WindowManager`):** Dibuja una vista flotante
+(`TYPE_APPLICATION_OVERLAY`) por encima de las apps de transporte con los resultados calculados en menos de 100ms,
+permitiendo arrastrar la tarjeta o cerrarla con un toque.
+- **Puente de Comunicación (`MethodChannel` / `EventChannel`):** Canal `com.drivipro.app/engine` para enviar las reglas
+de cálculo desde Flutter hacia Kotlin, verificar el estado de los permisos nativos y transmitir a Flutter cada viaje
+analizado para guardarlo en el historial.
+
+---
+
+# IDENTIDAD VISUAL Y SISTEMA DE DISEÑO (UI/UX)
+Aplica estrictamente esta paleta de colores de **Modo Oscuro de Alto Contraste** (optimizada para conducción nocturna y
+lectura rápida bajo el sol):
+- **Fondo Principal (Deep Asphalt):** `#0B0E14`
+- **Tarjetas Flotantes / Superficies (Carbon Card):** `#151B26` con bordes redondeados (`16px` a `20px`) y borde sutil
+en `#263042` (`1px`).
+- **Color de Marca Principal (Electric Cyan):** `#00D2FF` (degradado opcional `#00D2FF` a `#0066FF` para botones
+principales).
+- **Sistema Semáforo de Rentabilidad (Overlay y Badges):**
+- **Viaje Excelente / Aceptar (Profit Green):** `#00E676`
+- **Viaje Regular / Precaución (Warning Amber):** `#FFB300`
+- **Viaje Malo / Rechazar (Alert Red):** `#FF3D57`
+- **Tipografía:** Sans-serif moderna (ej. `Inter` o `Plus Jakarta Sans`), números grandes y en negrita (`#FFFFFF`) para
+precios y métricas, etiquetas secundarias en `#94A3B8`.
+- **Navegación en App:** Barra de navegación inferior flotante de 4 pestañas: `Inicio` (Dashboard), `Filtros` (Reglas de
+tarifa), `Historial` (Viajes detectados) y `Ajustes` (Permisos y cuenta).
+
+---
+
+# LÓGICA DE CÁLCULO DE RENTABILIDAD
+Implementa una clase `TripCalculator` tanto en Kotlin (para respuesta inmediata en el overlay) como espejo en Dart:
+- **Inputs:** `fare` (Tarifa total), `pickupKm` (km hasta el pasajero), `tripKm` (km del viaje), `totalMinutes` (tiempo
+total estimado).
+- **Fórmulas:**
+- `totalKm = pickupKm + tripKm`
+- `pricePerKm = fare / totalKm`
+- `pricePerMin = fare / totalMinutes`
+- **Evaluación Semáforo (comparando contra reglas configuradas por el usuario):**
+- **VERDE (`ACCEPT`):** `pricePerKm >= userMinPricePerKm` AND `pricePerMin >= userMinPricePerMin` AND `fare >=
+userMinFare`.
+- **AMARILLO (`CAUTION`):** Cumple al menos el 80% de los umbrales mínimos configurados.
+- **ROJO (`REJECT`):** Está por debajo del 80% de los umbrales mínimos.
+
+---
+
+# ENTREGABLES REQUERIDOS (PASO A PASO)
+Genera el proyecto de manera ordenada y completa, sin omitir lógica ni dejar placeholders vacíos:
+
+1. **Estructura de Carpetas:** Muestra el árbol completo de directorios para Flutter (`lib/`) y Android Nativo
+(`android/app/src/main/kotlin/...`).
+2. **Configuración de Android (`AndroidManifest.xml` y XMLs):**
+- Permisos necesarios (`SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `BIND_ACCESSIBILITY_SERVICE`).
+- Archivo `res/xml/accessibility_service_config.xml` configurado correctamente.
+- Layout XML nativo para la tarjeta flotante (`layout_floating_card.xml`) aplicando los colores `#151B26` y bordes
+dinámicos del semáforo.
+3. **Código Nativo en Kotlin:**
+- `MainActivity.kt` con la configuración completa del `MethodChannel` y helpers para abrir las pantallas de
+configuración de Accesibilidad y Superposición del sistema.
+- `DriviProAccessibilityService.kt` con parser de nodos de pantalla (usando Regex robustos para formatos de moneda
+colombiana/latinoamericana como `$ 12.500` o `$12,500` y distancias `3.4 km`, `12 min`).
+- `OverlayManager.kt` para mostrar, actualizar colores en tiempo real y ocultar automáticamente la tarjeta flotante tras
+8 segundos o al tocarla.
+4. **Código de la Aplicación en Flutter (`lib/`):**
+- `theme/app_theme.dart`: Tema oscuro completo con toda la paleta de colores definida.
+- `models/trip_rule.dart` y `models/analyzed_trip.dart`: Modelos de datos.
+- `services/native_bridge_service.dart`: Comunicación bidireccional con Kotlin.
+- `screens/home_screen.dart`: Dashboard con interruptor maestro ("Activar Copiloto"), estado de permisos en tiempo real
+(con indicadores visuales verde/rojo) y tarjetas flotantes con resumen de ganancias y viajes filtrados hoy.
+- `screens/rules_screen.dart`: Sliders e inputs numéricos para ajustar valor mínimo por km, valor mínimo por minuto y
+tarifa mínima aceptable.
+- `widgets/floating_nav_bar.dart`: Barra inferior de 4 botones con estilo flotante.
+
+Asegúrate de que el código compile limpio, maneje excepciones (ej. división por cero o permisos revocados) y esté
+comentado en español en las secciones clave.

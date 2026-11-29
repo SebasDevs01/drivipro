@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriviPro — Copiloto Inteligente para Conductores</title>
+    <meta name="description" content="Lee ofertas de viaje de Uber, DiDi, inDrive y Yango en tiempo real. Calcula tu rentabilidad por kilómetro y minuto y decide en menos de 2 segundos con el semáforo flotante de DriviPro.">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <meta property="og:title" content="DriviPro: Decide cada viaje en menos de 2 segundos">
+    <meta property="og:description" content="Copiloto inteligente en Android con tarjeta flotante tipo semáforo para Uber, DiDi, inDrive y Yango.">
+    <meta property="og:image" content="images/pantallas-drivipro.png">
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container nav-container">
+            <div class="nav-logo">
+                <a href="index.html" aria-label="DriviPro Inicio">
+                    <img src="images/logo-drivipro.png" alt="DriviPro Logo">
+                </a>
+            </div>
+
+            <nav class="nav-menu" id="nav-menu" aria-label="Navegación principal">
+                <a href="#inicio" class="nav-link active" data-i18n="nav.home">Inicio</a>
+                <a href="#simulador" class="nav-link" data-i18n="nav.simulator">Simulador</a>
+                <a href="#caracteristicas" class="nav-link" data-i18n="nav.features">Características</a>
+                <a href="#apps" class="nav-link" data-i18n="nav.apps">Apps</a>
+                <a href="#faq" class="nav-link" data-i18n="nav.faq">FAQ</a>
+                <a href="contacto.html" class="nav-link" data-i18n="nav.contact">Contacto</a>
+            </nav>
+
+            <div class="nav-actions">
+                <div class="language-selector">
+                    <select id="languageSelector" aria-label="Idioma">
+                        <option value="es">ES</option>
+                        <option value="en">EN</option>
+                        <option value="pt">PT</option>
+                    </select>
+                </div>
+                <a href="#descargar" class="btn btn-primary btn-sm" data-i18n="nav.download">Descargar</a>
+                <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="inicio" class="hero">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge reveal">
+                        <span class="pulse-dot"></span>
+                        <span data-i18n="hero.badge">Copiloto Android en Tiempo Real • &lt;100ms</span>
+                    </div>
+
+                    <h1 class="hero-title reveal" data-i18n="hero.title">
+                        Decide cada viaje en <span class="text-gradient">menos de 2 segundos</span>
+                    </h1>
+
+                    <p class="hero-subtitle reveal" data-i18n="hero.subtitle">
+                        DriviPro lee las ofertas de Uber, DiDi, inDrive y Yango en pantalla al instante, calcula tu ganancia por kilómetro y minuto, y te muestra un semáforo flotante para aceptar solo viajes rentables.
+                    </p>
+
+                    <div class="hero-buttons reveal">
+                        <a href="#descargar" class="btn btn-primary">
+                            <i class="fab fa-google-play"></i>
+                            <span data-i18n="hero.ctaPrimary">Descargar para Android</span>
+                        </a>
+                        <a href="#simulador" class="btn btn-secondary">
+                            <i class="fas fa-sliders-h"></i>
+                            <span data-i18n="hero.ctaSecondary">Probar Simulador</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-stats reveal">
+                        <div class="stat">
+                            <span class="stat-number green" data-count="+30%">+30%</span>
+                            <span class="stat-label" data-i18n="hero.stat1">Ganancias Mensuales</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number cyan">&lt;100ms</span>
+                            <span class="stat-label" data-i18n="hero.stat2">Cálculo del Overlay</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">4 Apps</span>
+                            <span class="stat-label" data-i18n="hero.stat3">Uber, DiDi, inDrive, Yango</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Visual: Showcase + Live Animated Semaphore Overlay -->
+                <div class="hero-visual reveal">
+                    <div class="hero-showcase-card">
+                        <img src="images/pantallas-drivipro.png" alt="Pantallas de la app DriviPro" class="hero-showcase-img">
+                    </div>
+
+                    <div class="live-overlay-card state-ACCEPT" id="heroLiveOverlay" aria-live="polite">
+                        <div class="overlay-top">
+                            <span class="overlay-app-tag">
+                                <i class="fas fa-bolt" style="color: var(--brand-cyan);"></i>
+                                <span id="heroOverlayApp">UBER DRIVER</span>
+                            </span>
+                            <span class="overlay-verdict-badge verdict-ACCEPT" id="heroOverlayBadge">ACEPTAR • EXCELENTE</span>
+                        </div>
+                        <div class="overlay-main">
+                            <div class="overlay-fare" id="heroOverlayFare">$18.500</div>
+                            <div class="overlay-route-meta" id="heroOverlayMeta">6.2 km • 14 min</div>
+                        </div>
+                        <div class="overlay-metrics">
+                            <div class="overlay-metric">
+                                <span>Rentabilidad / km</span>
+                                <strong id="heroOverlayKm">$2.984 / km</strong>
+                            </div>
+                            <div class="overlay-metric">
+                                <span>Rentabilidad / min</span>
+                                <strong id="heroOverlayMin">$1.321 / min</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Apps Compatibles -->
+        <section id="apps" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker" data-i18n="apps.kicker">Multiplataforma</span>
+                    <h2 class="section-title" data-i18n="apps.title">Compatible con tus apps de conducción</h2>
+                    <p class="section-subtitle" data-i18n="apps.subtitle">
+                        Detección automática mediante servicio de accesibilidad optimizado exclusivamente para las plataformas líderes de movilidad.
+                    </p>
+                </div>
+
+                <div class="apps-grid">
+                    <div class="app-card reveal">
+                        <div class="app-badge uber">Uber</div>
+                        <div class="app-info">
+                            <h3>Uber Driver</h3>
+                            <p>Lectura instantánea de tarifa y distancia</p>
+                        </div>
+                    </div>
+                    <div class="app-card reveal">
+                        <div class="app-badge didi">DiDi</div>
+                        <div class="app-info">
+                            <h3>DiDi Conductor</h3>
+                            <p>Cálculo de recogida + viaje total</p>
+                        </div>
+                    </div>
+                    <div class="app-card reveal">
+                        <div class="app-badge indrive">inD</div>
+                        <div class="app-info">
+                            <h3>inDrive</h3>
+                            <p>Evalúa contraofertas antes de aceptar</p>
+                        </div>
+                    </div>
+                    <div class="app-card reveal">
+                        <div class="app-badge yango">Y</div>
+                        <div class="app-info">
+                            <h3>Yango Pro</h3>
+                            <p>Semáforo flotante sobre la oferta</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulador Interactivo (Motor TripCalculator en vivo) -->
+        <section id="simulador" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">Simulador Interactivo</span>
+                    <h2 class="section-title">Prueba el Semáforo de Rentabilidad</h2>
+                    <p class="section-subtitle">
+                        Ajusta tus reglas mínimas y simula cualquier oferta de viaje para ver exactamente cómo responde la tarjeta flotante de DriviPro.
+                    </p>
+                </div>
+
+                <div class="simulator-grid">
+                    <!-- Controles de Reglas y Viaje -->
+                    <div class="carbon-card simulator-controls reveal">
+                        <h3>1. Configura tus reglas mínimas</h3>
+                        <p class="simulator-desc">Elige un escenario rápido o ajusta tus propios umbrales:</p>
+
+                        <div class="preset-pills">
+                            <button type="button" class="preset-btn active" data-preset="good">Viaje Rentable</button>
+                            <button type="button" class="preset-btn" data-preset="caution">Viaje Regular (80%+)</button>
+                            <button type="button" class="preset-btn" data-preset="bad">Viaje Malo</button>
+                            <button type="button" class="preset-btn" data-preset="long">Viaje Largo Aeropuerto</button>
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-label-row">
+                                <span>Tarifa mínima por km</span>
+                                <strong id="ruleKmVal">$2.000 / km</strong>
+                            </div>
+                            <input type="range" id="ruleMinKm" min="1000" max="4000" step="100" value="2000">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-label-row">
+                                <span>Tarifa mínima por minuto</span>
+                                <strong id="ruleMinVal">$600 / min</strong>
+                            </div>
+                            <input type="range" id="ruleMinPerMin" min="300" max="1500" step="50" value="600">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-label-row">
+                                <span>Monto mínimo por viaje</span>
+                                <strong id="ruleFareVal">$8.000</strong>
+                            </div>
+                            <input type="range" id="ruleMinFare" min="5000" max="25000" step="500" value="8000">
+                        </div>
+
+                        <div class="sim-inputs-grid">
+                            <div class="sim-field">
+                                <label for="simFare">Tarifa ofrecida ($)</label>
+                                <input type="number" id="simFare" value="18500" min="1000" step="500">
+                            </div>
+                            <div class="sim-field">
+                                <label for="simPickupKm">Recogida (km)</label>
+                                <input type="number" id="simPickupKm" value="1.2" min="0" step="0.1">
+                            </div>
+                            <div class="sim-field">
+                                <label for="simTripKm">Viaje (km)</label>
+                                <input type="number" id="simTripKm" value="5.0" min="0.1" step="0.1">
+                            </div>
+                            <div class="sim-field">
+                                <label for="simMinutes">Tiempo total (min)</label>
+                                <input type="number" id="simMinutes" value="14" min="1" step="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado Overlay en tiempo real -->
+                    <div class="carbon-card simulator-result reveal">
+                        <div>
+                            <h3>2. Tarjeta Flotante en Pantalla</h3>
+                            <p class="simulator-desc">Así se ve el overlay sobre tu app de conducción:</p>
+
+                            <div class="sim-overlay-preview state-ACCEPT" id="simOverlayBox">
+                                <div class="sim-verdict-row">
+                                    <span class="overlay-app-tag">
+                                        <i class="fas fa-shield-alt" style="color: var(--brand-cyan);"></i>
+                                        DRIVIPRO OVERLAY
+                                    </span>
+                                    <span class="overlay-verdict-badge verdict-ACCEPT" id="simVerdictBadge">VERDE • ACEPTAR</span>
+                                </div>
+
+                                <div class="sim-fare-big" id="simFareDisplay">$18.500</div>
+                                <div class="overlay-route-meta" id="simRouteDisplay">Distancia total: 6.2 km (1.2 + 5.0) • 14 min</div>
+
+                                <div class="sim-breakdown">
+                                    <div class="sim-stat-box">
+                                        <span>Precio / km</span>
+                                        <strong id="simPriceKm">$2.984</strong>
+                                    </div>
+                                    <div class="sim-stat-box">
+                                        <span>Precio / min</span>
+                                        <strong id="simPriceMin">$1.321</strong>
+                                    </div>
+                                    <div class="sim-stat-box">
+                                        <span>Cumplimiento</span>
+                                        <strong id="simScore">100%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sim-recommendation" id="simExplanation">
+                            Cumple con todas tus reglas mínimas de kilómetro, minuto y tarifa base. Viaje altamente rentable.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Características Principales -->
+        <section id="caracteristicas" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker" data-i18n="features.kicker">Ingeniería para la Ruta</span>
+                    <h2 class="section-title" data-i18n="features.title">¿Por qué conducir con DriviPro?</h2>
+                    <p class="section-subtitle" data-i18n="features.subtitle">
+                        Diseñado en modo oscuro de alto contraste para lectura nocturna y bajo el sol, sin quitar la vista del camino.
+                    </p>
+                </div>
+
+                <div class="features-grid">
+                    <article class="feature-card reveal">
+                        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                        <h3>Lectura Instantánea &lt;100ms</h3>
+                        <p>Extrae tarifa, distancia de recogida, distancia de viaje y tiempo estimado directamente desde la oferta en pantalla.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon green"><i class="fas fa-traffic-light"></i></div>
+                        <h3>Semáforo de Rentabilidad</h3>
+                        <p>Verde para aceptar, Amarillo para precaución (80%+) y Rojo para rechazar al instante sin hacer cuentas mentales.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon"><i class="fas fa-sliders-h"></i></div>
+                        <h3>Reglas a tu Medida</h3>
+                        <p>Define tu valor mínimo por km, por minuto y tarifa base. Sincronización inmediata con el servicio nativo Android.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon amber"><i class="fas fa-hand-pointer"></i></div>
+                        <h3>Overlay Arrastrable</h3>
+                        <p>Mueve la tarjeta flotante donde prefieras, ciérrala con un toque o deja que se oculte automáticamente tras 8 segundos.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon green"><i class="fas fa-chart-line"></i></div>
+                        <h3>Historial y Métricas</h3>
+                        <p>Consulta cuántos viajes filtraste hoy, tus ganancias proyectadas y el rendimiento promedio de tu jornada.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon"><i class="fas fa-moon"></i></div>
+                        <h3>Alto Contraste Nocturno</h3>
+                        <p>Paleta Deep Asphalt (#0B0E14) con tipografía tabular de gran tamaño para evitar fatiga visual al conducir de noche.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beneficios Comprobados (+30% Ganancias) -->
+        <section class="section">
+            <div class="container split-banner">
+                <div class="banner-media-box reveal">
+                    <img src="images/ganancias-30.png" alt="Incrementa +30% tus ganancias mensuales con DriviPro">
+                </div>
+
+                <div class="reveal">
+                    <span class="section-kicker">Impacto Real</span>
+                    <h2 class="section-title">Deja de regalar kilómetros y gasolina</h2>
+                    <p class="section-subtitle">
+                        La mayoría de los conductores pierden hasta un 30% de su margen aceptando viajes con recogidas largas o tarifas por debajo de su costo operativo.
+                    </p>
+
+                    <div class="benefits-list">
+                        <div class="benefit-row">
+                            <div class="benefit-pill">+30%</div>
+                            <div>
+                                <h4>Mayor ganancia neta mensual</h4>
+                                <p>Filtra automáticamente las ofertas que no cubren tus costos por kilómetro y minuto.</p>
+                            </div>
+                        </div>
+                        <div class="benefit-row">
+                            <div class="benefit-pill" style="color: var(--brand-cyan);">&lt;2s</div>
+                            <div>
+                                <h4>Decisión sin distracciones</h4>
+                                <p>Un vistazo rápido al color del semáforo basta para decidir mientras conduces con seguridad.</p>
+                            </div>
+                        </div>
+                        <div class="benefit-row">
+                            <div class="benefit-pill" style="color: var(--warning-amber);">100%</div>
+                            <div>
+                                <h4>Control total en tus manos</h4>
+                                <p>Tú decides tus umbrales según la hora del día, el tráfico o el precio del combustible.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preguntas Frecuentes -->
+        <section id="faq" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-kicker">Dudas Comunes</span>
+                    <h2 class="section-title">Preguntas Frecuentes</h2>
+                </div>
+
+                <div class="faq-list">
+                    <div class="faq-item reveal">
+                        <button class="faq-question" type="button">
+                            <span>¿Cómo lee DriviPro las ofertas de viaje en pantalla?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                DriviPro utiliza el Servicio de Accesibilidad oficial de Android filtrado exclusivamente para las apps de conducción compatibles (Uber Driver, DiDi Conductor, inDrive y Yango) para detectar tarifa, distancia y tiempo sin almacenar datos sensibles.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item reveal">
+                        <button class="faq-question" type="button">
+                            <span>¿Qué significa cada color del semáforo flotante?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                Verde (Aceptar) indica que el viaje cumple el 100% de tus reglas mínimas por km, minuto y tarifa base. Amarillo (Precaución) cumple al menos el 80% de tus umbrales. Rojo (Rechazar) está por debajo del 80%.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item reveal">
+                        <button class="faq-question" type="button">
+                            <span>¿Consume mucha batería o ralentiza el teléfono?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                No. El motor nativo en Kotlin procesa la oferta en menos de 100 milisegundos y solo se activa cuando aparece una tarjeta de solicitud de viaje en una de las apps seleccionadas.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item reveal">
+                        <button class="faq-question" type="button">
+                            <span>¿Puedo personalizar mis tarifas mínimas en cualquier momento?</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="faq-answer">
+                            <div class="faq-answer-inner">
+                                Sí. Desde la pestaña Filtros puedes ajustar tus valores mínimos por kilómetro, por minuto y tarifa mínima, y los cambios se sincronizan al instante con el overlay.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Final -->
+        <section id="descargar" class="section">
+            <div class="container">
+                <div class="cta-box reveal">
+                    <div>
+                        <span class="section-kicker">Empieza Hoy</span>
+                        <h2>Convierte cada kilómetro en ganancia real</h2>
+                        <p>
+                            Descarga DriviPro para Android, configura tus reglas en 30 segundos y deja que tu copiloto evalúe cada viaje por ti.
+                        </p>
+                        <div class="hero-buttons" style="margin-bottom: 0;">
+                            <a href="contacto.html" class="btn btn-primary btn-large">
+                                <i class="fab fa-google-play"></i>
+                                <span>Solicitar Acceso Anticipado</span>
+                            </a>
+                            <a href="contacto.html" class="btn btn-secondary btn-large">
+                                <i class="fas fa-headset"></i>
+                                <span>Hablar con Soporte</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="images/drivipro-car.png" alt="Conductor feliz con DriviPro" class="cta-car-img">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="images/logo-drivipro.png" alt="DriviPro Logo">
+                    </div>
+                    <p>
+                        El copiloto inteligente en Android para conductores de Uber, DiDi, inDrive y Yango. Decide en menos de 2 segundos y maximiza tu rentabilidad.
+                    </p>
+                    <div class="social-links">
+                        <a href="contacto.html" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="contacto.html" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="contacto.html" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                        <a href="contacto.html" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Producto</h4>
+                    <ul>
+                        <li><a href="#simulador">Simulador en Vivo</a></li>
+                        <li><a href="#caracteristicas">Características</a></li>
+                        <li><a href="#apps">Apps Compatibles</a></li>
+                        <li><a href="#faq">Preguntas Frecuentes</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Soporte</h4>
+                    <ul>
+                        <li><a href="contacto.html">Contacto y Ayuda</a></li>
+                        <li><a href="contacto.html">Flotas y Empresas</a></li>
+                        <li><a href="#descargar">Descargar Android</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 DriviPro. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

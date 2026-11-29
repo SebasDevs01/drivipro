@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="contact.page.title">Contacto y Soporte - Driveria</title>
+    <link rel="stylesheet" href="css/styles.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <a href="index.html">
+                        <img src="images/logo-header.svg" alt="Driveria Logo">
+                    </a>
+                </div>
+                <div class="nav-menu" id="nav-menu">
+                    <a href="index.html" class="nav-link" data-translate="nav.home">Inicio</a>
+                    <a href="index.html#caracteristicas" class="nav-link"
+                        data-translate="nav.features">Características</a>
+                    <a href="index.html#apps" class="nav-link" data-translate="nav.apps">Apps Compatibles</a>
+                    <!-- <a href="pricing.html" class="nav-link" data-translate="nav.pricing">Precios</a> -->
+                    <a href="contact.html" class="nav-link active" data-translate="nav.contact">Contacto</a>
+                    <div class="language-selector">
+                        <select id="languageSelector" onchange="changeLanguage(this.value)">
+                            <option value="es">🇪🇸 Español</option>
+                            <option value="en">🇺🇸 English</option>
+                            <option value="zh">🇨🇳 中文</option>
+                            <option value="hi">🇮🇳 हिन्दी</option>
+                            <option value="fr">🇫🇷 Français</option>
+                            <option value="ar">🇸🇦 العربية</option>
+                            <option value="bn">🇧🇩 বাংলা</option>
+                            <option value="pt">🇧🇷 Português</option>
+                            <option value="ur">🇵🇰 اردو</option>
+                            <option value="de">🇩🇪 Deutsch</option>
+                            <option value="ru">🇷🇺 Русский</option>
+                            <option value="ja">🇯🇵 日本語</option>
+                            <option value="mr">🇮🇳 मराठी</option>
+                            <option value="te">🇮🇳 తెలుగు</option>
+                            <option value="tr">🇹🇷 Türkçe</option>
+                            <option value="vi">🇻🇳 Tiếng Việt</option>
+                            <option value="it">🇮🇹 Italiano</option>
+                            <option value="pl">🇵🇱 Polski</option>
+                            <option value="ko">🇰🇷 한국어</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="nav-toggle" id="nav-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contact Content -->
+    <main class="contact-page">
+        <div class="container">
+            <div class="contact-hero">
+                <h1 data-translate="contact.hero.title">Contacto y Soporte</h1>
+                <p data-translate="contact.hero.subtitle">Estamos aquí para ayudarte. Contáctanos a través de cualquiera
+                    de estos canales.</p>
+            </div>
+
+            <div class="contact-grid">
+                <!-- Contact Form -->
+                <div class="contact-form-section">
+                    <h2 data-translate="contact.form.title">Envíanos un Mensaje</h2>
+                    <form class="contact-form" id="contact-form">
+                        <div class="form-group">
+                            <label for="name" data-translate="contact.form.name">Nombre Completo *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email" data-translate="contact.form.email">Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone" data-translate="contact.form.phone">Teléfono</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                        <div class="form-group">
+                            <label for="subject" data-translate="contact.form.subject.label">Asunto *</label>
+                            <select id="subject" name="subject" required
+                                data-translate-placeholder="contact.form.subject.placeholder">
+                                <option value="" data-translate="contact.form.subject.placeholder">Selecciona un asunto
+                                </option>
+                                <option value="support" data-translate="contact.form.subject.support">Soporte Técnico
+                                </option>
+                                <option value="billing" data-translate="contact.form.subject.billing">Facturación
+                                </option>
+                                <option value="feature" data-translate="contact.form.subject.feature">Solicitud de
+                                    Función</option>
+                                <option value="bug" data-translate="contact.form.subject.bug">Reporte de Error</option>
+                                <option value="partnership" data-translate="contact.form.subject.partnership">Asociación
+                                </option>
+                                <option value="enterprise" data-translate="contact.form.subject.enterprise">Contacto
+                                    Empresarial</option>
+                                <option value="other" data-translate="contact.form.subject.other">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message" data-translate="contact.form.message">Mensaje *</label>
+                            <textarea id="message" name="message" rows="5" required
+                                data-translate="contact.form.message.placeholder"
+                                placeholder="Describe tu consulta o problema en detalle..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                            <span data-translate="contact.form.submit">Enviar Mensaje</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="contact-info-section">
+                    <h2 data-translate="contact.info.title">Información de Contacto</h2>
+
+                    <div class="contact-method">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h3 data-translate="contact.info.email.title">Email</h3>
+                            <p>sebasdevs01@gmail.com
+                            </p>
+                            <p class="contact-note" data-translate="contact.info.email.response">Respuesta en 24 horas
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="contact-method">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h3 data-translate="contact.info.phone.title">Teléfono</h3>
+                            <p>+57 3202212856</p>
+                            <p class="contact-note" data-translate="contact.info.phone.hours">Lun-Vie 9:00-18:00 EST</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-method">
+                        <div class="contact-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h3 data-translate="contact.info.chat.title">Chat en Vivo</h3>
+                            <p data-translate="contact.info.chat.availability">Disponible en la app</p>
+                            <p class="contact-note" data-translate="contact.info.chat.support">24/7 soporte automático
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="contact-method">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h3 data-translate="contact.info.office.title">Oficina</h3>
+                            <p data-translate="contact.info.office.address">Bogota, Colombia<br>Colombia, ZIP Code 20036
+                            </p>
+                            <p class="contact-note" data-translate="contact.info.office.note">Solo con cita previa</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enterprise Contact Section -->
+            <div class="enterprise-contact">
+                <h2 data-translate="contact.enterprise.title">Contacto Empresarial</h2>
+                <p data-translate="contact.enterprise.subtitle">Para empresas con múltiples conductores y flotas de
+                    vehículos</p>
+                <div class="enterprise-info">
+                    <div class="enterprise-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4 data-translate="contact.enterprise.email.title">Email Empresarial</h4>
+                            <p data-translate="contact.enterprise.email">enterprise@driveria.com</p>
+                        </div>
+                    </div>
+                    <div class="enterprise-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h4 data-translate="contact.enterprise.phone.title">Teléfono Empresarial</h4>
+                            <p data-translate="contact.enterprise.phone">+57 302 2620031</p>
+                        </div>
+                    </div>
+                </div>
+                <p data-translate="contact.enterprise.description">Nuestro equipo empresarial te ayudará con soluciones
+                    personalizadas para tu flota.</p>
+            </div>
+
+            <!-- Social Media -->
+            <div class="social-section">
+                <h2 data-translate="contact.social.title">Síguenos en Redes Sociales</h2>
+                <p data-translate="contact.social.subtitle">Mantente actualizado con las últimas noticias y consejos
+                    para conductores</p>
+                <div class="social-links-large">
+                    <a href="https://wa.me/message/HEEZOT4QPDSQB1" class="social-link whatsapp" target="_blank">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>WhatsApp</span>
+                    </a>
+                    <a href="https://www.facebook.com/driveriaapp" class="social-link facebook" target="_blank">
+                        <i class="fab fa-facebook-f"></i>
+                        <span>Facebook</span>
+                    </a>
+                    <a href="https://www.instagram.com/driveriaapp" class="social-link instagram" target="_blank">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@driveriaapp" class="social-link tiktok" target="_blank">
+                        <i class="fab fa-tiktok"></i>
+                        <span>TikTok</span>
+                    </a>
+                    <a href="https://x.com/driveriaapp" class="social-link twitter" target="_blank">
+                        <i class="fa-brands fa-x-twitter"></i>
+                        <!-- <span>X</span> -->
+                    </a>
+                    <a href="https://www.linkedin.com/" class="social-link linkedin" target="_blank">
+                        <i class="fab fa-linkedin-in"></i>
+                        <span>LinkedIn</span>
+                    </a>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="images/logo-footer.svg" alt="Driveria Logo Footer">
+                    </div>
+                    <p data-translate="footer.description">
+                        La plataforma inteligente que conecta todas tus aplicaciones de conducción para maximizar tus
+                        ganancias.
+                    </p>
+                    <div class="social-links">
+                        <a href="https://wa.me/message/HEEZOT4QPDSQB1" aria-label="WhatsApp" target="_blank"><i
+                                class="fab fa-whatsapp"></i></a>
+                        <a href="https://www.facebook.com/driveriaapp" target="_blank" aria-label="Facebook"><i
+                                class="fab fa-facebook"></i></a>
+                        <a href="https://www.instagram.com/driveriaapp" aria-label="Instagram" target="_blank"><i
+                                class="fab fa-instagram"></i></a>
+                        <a href="https://www.tiktok.com/@driveriaapp" target="_blank" aria-label="TikTok"><i
+                                class="fab fa-tiktok"></i></a>
+                        <a href="https://x.com/driveriaapp" aria-label="X" target="_blank"><i
+                                class="fa-brands fa-x-twitter"></i></a>
+                        <a href="https://www.linkedin.com/" aria-label="LinkedIn" target="_blank"><i
+                                class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4 data-translate="footer.product.title">Producto</h4>
+                    <ul>
+                        <li><a href="index.html #caracteristicas"
+                                data-translate="footer.product.features">Características</a></li>
+                        <li><a href="index.html #apps" data-translate="footer.product.apps">Apps Compatibles</a></li>
+                        <!-- <li><a href="pricing.html" data-translate="footer.product.pricing">Precios</a></li> -->
+                    </ul>
+                    <h4 data-translate="footer.support.title">Soporte</h4>
+                    <ul>
+                        <li><a href="contact.html" data-translate="footer.support.contact">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 data-translate="footer.legal.title">Legal</h4>
+                    <ul>
+                        <li><a href="privacy.html" data-translate="footer.legal.privacy">Política de Privacidad</a></li>
+                        <li><a href="terms.html" data-translate="footer.legal.terms">Términos de Servicio</a></li>
+                        <li><a href="cookies.html" data-translate="footer.legal.cookies">Política de Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Driveria. <span data-translate="footer.rights">Todos los derechos reservados.</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script2.js"></script>
+
+
+    <script>
+        // Contact form handling
+        document.getElementById('contact-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // Get form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            <script src="js/script2.js"></script>
+
+
+    <script>
+        // Contact form handling
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+
+        // Show loading state
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+        submitBtn.disabled = true;
+
+            // Simulate form submission
+            setTimeout(() => {
+            alert('¡Mensaje enviado exitosamente! Te responderemos pronto.');
+        this.reset();
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+            }, 2000);
+        });
+    </script>

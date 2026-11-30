@@ -6,6 +6,7 @@ import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/rules_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/floating_nav_bar.dart';
 
@@ -29,7 +30,7 @@ class DriviProApp extends StatelessWidget {
       title: 'DriviPro',
       debugShowCheckedModeBanner: false,
       theme: DriviProTheme.darkTheme,
-      home: const DriviProShell(),
+      home: const SplashScreen(nextScreen: DriviProShell()),
     );
   }
 }

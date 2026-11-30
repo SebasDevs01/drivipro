@@ -11,6 +11,7 @@
 
     <!-- Visibilidad de paquetes objetivo (Android 11+) -->
     <queries>
+        <package android:name="com.drivipro.plugin" />
         <package android:name="com.ubercab.driver" />
         <package android:name="com.didiglobal.driver" />
         <package android:name="sinet.startup.inDriver" />
@@ -63,6 +64,16 @@
                 android:name="android.app.property.FOREGROUND_SERVICE_TYPE_SPECIAL_USE_SUBTYPE"
                 android:value="Copiloto de rentabilidad en tiempo real para conductores" />
         </service>
+
+        <!-- Receptor de ofertas enviadas por DriviPro AD Plugin (Xiaomi / Honor) -->
+        <receiver
+            android:name=".PluginOfferReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.drivipro.app.ACTION_TRIP_OFFER" />
+            </intent-filter>
+        </receiver>
 
         <meta-data
             android:name="flutterEmbedding"

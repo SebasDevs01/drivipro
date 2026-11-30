@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DriviProPlugin" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/deep_asphalt</item>
+        <item name="android:statusBarColor">@color/deep_asphalt</item>
+        <item name="android:navigationBarColor">@color/deep_asphalt</item>
+        <item name="colorPrimary">@color/electric_cyan</item>
+    </style>
+</resources>

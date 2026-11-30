@@ -60,10 +60,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnEstadoGlobal: Button
     private lateinit var btnAyuda: Button
 
+    // Control de estado previo para detectar cuando recién se completan todos los permisos
+    private var wasAllReady = false
+    private var allReadyDialogShown = false
+
     companion object {
         const val PREFS_NAME = "plugin_prefs"
         const val PREF_WELCOME_SHOWN = "welcome_shown"
         const val PREF_AUDIO = "audio_notifications_enabled"
+        const val PREF_ALL_READY_SHOWN = "all_ready_dialog_shown"
+        private const val DRIVIPRO_PACKAGE = "com.drivipro.app"
         private const val REQ_POST_NOTIFICATIONS = 1001
     }
 
@@ -165,14 +171,7 @@ class MainActivity : AppCompatActivity() {
         btnAyuda.setOnClickListener {
             startActivity(Intent(this, HelpActivity::class.java))
         }
-        btnEstadoGlobal.setOnClickListener {
-            when {
-                !isBatteryOptimizationDisabled() -> openBatteryOptimization()
-                !Settings.canDrawOverlays(this) -> openOverlaySettings()
-                !isAccessibilityEnabled() -> openAccessibilitySettings()
-            }
-        }
-
+        // btnEstadoGlobal: su click depende del estado actual (se gestiona en updatePermissionStatus)
         cardBateria.setOnClickListener { openBatteryOptimization() }
         cardOverlay.setOnClickListener { openOverlaySettings() }
         cardAccesibilidad.setOnClickListener { openAccessibilitySettings() }
@@ -194,7 +193,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ─── Permission checks ──────────────────────────────────────────────────
+    // ─── Permission checks ──────────────────────────────────────────────────────
 
     private fun isBatteryOptimizationDisabled(): Boolean {
         val pm = getSystemService(POWER_SERVICE) as? PowerManager ?: return false
@@ -220,6 +219,7 @@ class MainActivity : AppCompatActivity() {
         val overlay = Settings.canDrawOverlays(this)
         val acc = isAccessibilityEnabled()
         val ready = listOf(battery, overlay, acc).count { it }
+        val allReady = ready == 3
 
         tvEstado.text = "Estado: $ready/3 permisos listos"
         tvBadgeContador.text = "$ready/3 listos"
@@ -242,32 +242,73 @@ class MainActivity : AppCompatActivity() {
         applyCard(overlay, ivOverlayStatus, tvOverlayStatus)
         applyCard(acc, ivAccStatus, tvAccStatus)
 
-        if (ready == 3) {
-            btnEstadoGlobal.text = "TODO LISTO ✓"
+        if (allReady) {
+            // Botón principal: IR A DRIVIPRO (cian, habilitado)
+            btnEstadoGlobal.text = "IR A DRIVIPRO →"
             btnEstadoGlobal.backgroundTintList =
-                ContextCompat.getColorStateList(this, R.color.profit_green)
+                ContextCompat.getColorStateList(this, R.color.electric_cyan)
             btnEstadoGlobal.setTextColor(ContextCompat.getColor(this, R.color.deep_asphalt))
-            btnEstadoGlobal.isEnabled = false
+            btnEstadoGlobal.isEnabled = true
+            btnEstadoGlobal.setOnClickListener { openDriviPro() }
+
+            // Mostrar el popup ¡Todo listo! la primera vez que se detectan los 3 permisos
+            if (!wasAllReady && !allReadyDialogShown) {
+                allReadyDialogShown = true
+                showAllReadyDialog()
+            }
         } else {
+            // Botón principal: FALTAN PERMISOS (rojo)
             btnEstadoGlobal.text = "FALTAN PERMISOS"
             btnEstadoGlobal.backgroundTintList =
                 ContextCompat.getColorStateList(this, R.color.alert_red)
             btnEstadoGlobal.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
             btnEstadoGlobal.isEnabled = true
+            btnEstadoGlobal.setOnClickListener {
+                when {
+                    !battery -> openBatteryOptimization()
+                    !overlay -> openOverlaySettings()
+                    !acc     -> openAccessibilitySettings()
+                }
+            }
         }
+
+        wasAllReady = allReady
 
         tvVersionDot.setTextColor(
             ContextCompat.getColor(
                 this,
-                if (ready == 3) R.color.profit_green else R.color.warning_amber
+                if (allReady) R.color.profit_green else R.color.warning_amber
             )
         )
-
-        // Start keep-alive service safely (only when app is in foreground)
-        PluginKeepAliveService.start(applicationContext)
     }
 
-    // ─── Dialogs ─────────────────────────────────────────────────────────────
+    // ─── Dialogs ─────────────────────────────────────────────────────────────────
+
+    /** Popup flotante "¡Todo está listo!" — aparece cuando se completan los 3 permisos */
+    private fun showAllReadyDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_all_ready, null)
+        val dialog = AlertDialog.Builder(this, R.style.DialogStyle)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        // Botón IR A DRIVIPRO
+        dialogView.findViewById<Button>(R.id.btnGoToDriviPro).setOnClickListener {
+            dialog.dismiss()
+            openDriviPro()
+        }
+
+        // Botón X para cerrar
+        dialogView.findViewById<ImageView>(R.id.btnCloseAllReady).setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.90).toInt(),
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
 
     private fun showPermissionsExplanationDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_permissions_explanation, null)
@@ -311,7 +352,28 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putBoolean(PREF_WELCOME_SHOWN, true).apply()
     }
 
-    // ─── OEM Intent helpers ───────────────────────────────────────────────────
+    // ─── Navigation ───────────────────────────────────────────────────────────────
+
+    /** Abre la app DriviPro si está instalada, si no abre Play Store / web */
+    private fun openDriviPro() {
+        // 1. Intentar abrir DriviPro directamente
+        val launchIntent = packageManager.getLaunchIntentForPackage(DRIVIPRO_PACKAGE)
+        if (launchIntent != null) {
+            startActivity(launchIntent)
+            return
+        }
+        // 2. Si no está instalada, abrir Play Store
+        try {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$DRIVIPRO_PACKAGE"))
+            )
+        } catch (_: Exception) {
+            // 3. Fallback: abrir web
+            openUrl("https://play.google.com/store/apps/details?id=$DRIVIPRO_PACKAGE")
+        }
+    }
+
+    // ─── OEM Intent helpers ──────────────────────────────────────────────────────
 
     private fun openBatteryOptimization() {
         try {

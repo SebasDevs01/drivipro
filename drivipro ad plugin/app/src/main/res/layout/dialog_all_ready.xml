@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_plugin_card_light"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Botón cerrar (X) arriba a la derecha -->
+    <ImageView
+        android:id="@+id/btnCloseAllReady"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="end"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Cerrar"
+        android:padding="2dp"
+        android:src="@drawable/ic_close"
+        app:tint="@color/light_text_secondary" />
+
+    <!-- Ícono de check verde grande centrado -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp">
+
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_check_circle_green">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_check_circle"
+                app:tint="@color/profit_green" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Título -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="¡Todo está listo!"
+        android:textColor="@color/light_text_primary"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="10dp" />
+
+    <!-- Descripción -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:lineSpacingExtra="3dp"
+        android:text="Los permisos están configurados correctamente. Ahora regresemos a DriviPro para comenzar a recibir y gestionar tus viajes."
+        android:textColor="@color/light_text_secondary"
+        android:textSize="14sp"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Botón IR A DRIVIPRO -->
+    <Button
+        android:id="@+id/btnGoToDriviPro"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:backgroundTint="@color/electric_cyan"
+        android:text="IR A DRIVIPRO →"
+        android:textColor="@color/deep_asphalt"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.05" />
+
+</LinearLayout>

@@ -1,8 +1,13 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_theme.dart';
+import 'location_permission_screen.dart';
+import 'login_screen.dart';
 
 /// Preloader inicial de DriviPro que muestra el logo oficial con animación
-/// suave mientras el motor y los permisos terminan de cargarse.
+/// y enruta en orden: Preloader → Ubicación → Login → Panel Principal.
 class SplashScreen extends StatefulWidget {
   final Widget nextScreen;
 
@@ -31,18 +36,43 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _controller.forward();
 
-    // Transición automática hacia el dashboard principal
-    Future.delayed(const Duration(milliseconds: 1600), () {
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (_, __, ___) => widget.nextScreen,
-          transitionsBuilder: (_, animation, __, child) =>
-              FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 350),
-        ),
-      );
-    });
+    _navigateNext();
+  }
+
+  Future<void> _navigateNext() async {
+    await Future.delayed(const Duration(milliseconds: 1500));
+    if (!mounted) return;
+
+    Widget destination = widget.nextScreen;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final skippedLocation = prefs.getBool('location_prompt_skipped') ?? false;
+      final locPerm = await Geolocator.checkPermission();
+
+      if (locPerm == LocationPermission.denied && !skippedLocation) {
+        destination = LocationPermissionScreen(
+          authenticatedHome: widget.nextScreen,
+        );
+      } else if (FirebaseAuth.instance.currentUser == null) {
+        destination = LoginScreen(authenticatedHome: widget.nextScreen);
+      }
+    } catch (_) {
+      // Fallback seguro si falla el chequeo nativo
+      if (FirebaseAuth.instance.currentUser == null) {
+        destination = LoginScreen(authenticatedHome: widget.nextScreen);
+      }
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => destination,
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
+        transitionDuration: const Duration(milliseconds: 350),
+      ),
+    );
   }
 
   @override
@@ -70,7 +100,8 @@ class _SplashScreenState extends State<SplashScreen>
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: DriviProTheme.electricCyan.withValues(alpha: 0.14),
+                        color:
+                            DriviProTheme.electricCyan.withValues(alpha: 0.14),
                         blurRadius: 64,
                         spreadRadius: 8,
                       ),
@@ -114,4 +145,3 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 }
-

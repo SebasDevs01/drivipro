@@ -4,73 +4,101 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_plugin_card"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:padding="20dp">
 
-    <TextView
+    <!-- Header con título y botón cerrar (X) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Permiso de Accesibilidad Requerido"
-        android:textColor="@color/text_primary"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:lineSpacingExtra="2dp"
-        android:text="Esta aplicación necesita permisos especiales para funcionar como puente inteligente exclusivamente para aplicaciones de transporte."
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Permiso de Accesibilidad Requerido"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="PERMISOS REQUERIDOS:"
-        android:textColor="@color/electric_cyan"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        <ImageView
+            android:id="@+id/btnClosePermissions"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="8dp"
+            android:clickable="true"
+            android:contentDescription="Cerrar"
+            android:focusable="true"
+            android:padding="2dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:lineSpacingExtra="2dp"
-        android:text="1. SERVICIO DE ACCESIBILIDAD:\nPermite a DriviPro detectar ofertas únicamente en aplicaciones de transporte (DiDi, inDrive, Uber, Yango)."
-        android:textColor="@color/text_primary"
-        android:textSize="13sp" />
-
-    <TextView
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:lineSpacingExtra="2dp"
-        android:text="2. PERMISOS DE SUPERPOSICIÓN:\nPermite mostrar controles flotantes sobre otras aplicaciones para gestionar solicitudes sin cambiar de app."
-        android:textColor="@color/text_primary"
-        android:textSize="13sp" />
+        android:scrollbars="none">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:lineSpacingExtra="2dp"
-        android:text="3. OPTIMIZACIÓN DE BATERÍA:\nMantiene DriviPro AD Plugin activo en segundo plano en Xiaomi, Honor y otros dispositivos."
-        android:textColor="@color/text_primary"
-        android:textSize="13sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <TextView
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
+                android:text="Esta aplicación necesita permisos especiales para funcionar como puente inteligente exclusivamente para aplicaciones de transporte."
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="PERMISOS REQUERIDOS:"
+                android:textColor="@color/electric_cyan"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="2dp"
+                android:text="1. SERVICIO DE ACCESIBILIDAD:\nPermite a DriviPro detectar ofertas únicamente en aplicaciones de transporte (DiDi, inDrive, Uber, Yango)."
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:lineSpacingExtra="2dp"
+                android:text="2. PERMISOS DE SUPERPOSICIÓN:\nPermite mostrar controles flotantes sobre otras aplicaciones para gestionar solicitudes sin cambiar de app."
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:lineSpacingExtra="2dp"
+                android:text="3. OPTIMIZACIÓN DE BATERÍA:\nMantiene DriviPro AD Plugin activo en segundo plano en Xiaomi, Honor y otros dispositivos."
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
         android:id="@+id/btnEntendido"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:layout_marginTop="18dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/electric_cyan"
         android:text="ENTENDIDO"
-        android:textColor="@color/electric_cyan"
+        android:textColor="@color/deep_asphalt"
         android:textSize="14sp"
         android:textStyle="bold" />
 </LinearLayout>

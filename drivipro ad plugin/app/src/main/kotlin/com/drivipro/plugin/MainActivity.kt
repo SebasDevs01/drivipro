@@ -273,13 +273,21 @@ class MainActivity : AppCompatActivity() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_permissions_explanation, null)
         val dialog = AlertDialog.Builder(this, R.style.DialogStyle)
             .setView(dialogView)
-            .setCancelable(false)
+            .setCancelable(true)
             .create()
-        dialogView.findViewById<TextView>(R.id.btnEntendido).setOnClickListener {
+        dialogView.findViewById<Button>(R.id.btnEntendido).setOnClickListener {
+            dialog.dismiss()
+            showWelcomeDialog()
+        }
+        dialogView.findViewById<ImageView>(R.id.btnClosePermissions).setOnClickListener {
             dialog.dismiss()
             showWelcomeDialog()
         }
         dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.92).toInt(),
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 
     private fun showWelcomeDialog() {
@@ -296,6 +304,10 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
         }
         dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.92).toInt(),
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
         prefs.edit().putBoolean(PREF_WELCOME_SHOWN, true).apply()
     }
 

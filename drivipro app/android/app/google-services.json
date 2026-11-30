@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "949821232932-o070ktkid6g0a3du1qb189vj92g8e156.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.drivipro.app",
+            "certificate_hash": "b8745c93cb72c29ade6dd5f5a2bc55b5494c58cb"
+          }
+        },
+        {
           "client_id": "949821232932-inp7re25bqbiud2ehjbkltgniran6hak.apps.googleusercontent.com",
           "client_type": 3
         }

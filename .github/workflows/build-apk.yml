@@ -34,6 +34,19 @@ jobs:
           channel: 'stable'
           cache: true
 
+      # ── 0. Restaurar debug.keystore fijo (para que coincida con SHA-1 de Firebase) ──
+      - name: Restore debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+            echo "✅ debug.keystore restaurado desde GitHub Secrets"
+          else
+            echo "⚠️ DEBUG_KEYSTORE_BASE64 no está configurado; Google Sign-In fallará con ApiException 10"
+          fi
+
       # ── 1. Compilar DriviPro App (Flutter + Kotlin) ──────────────────────
       - name: Get Flutter dependencies
         working-directory: 'drivipro app'

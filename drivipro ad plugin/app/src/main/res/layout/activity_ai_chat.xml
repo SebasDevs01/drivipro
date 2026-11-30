@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/deep_asphalt"
+    android:background="@color/light_background"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Soporte Virtual IA"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/light_text_primary"
             android:textSize="19sp"
             android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_plugin_card"
+        android:background="@drawable/bg_plugin_card_light"
         android:orientation="vertical"
         android:padding="12dp">
 
@@ -50,7 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Vincula tu teléfono o correo registrado en DriviPro"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/light_text_secondary"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -71,8 +71,8 @@
                 android:hint="Teléfono o correo DriviPro"
                 android:inputType="textEmailAddress"
                 android:paddingHorizontal="14dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_secondary"
+                android:textColor="@color/light_text_primary"
+                android:textColorHint="@color/light_text_secondary"
                 android:textSize="13sp" />
 
             <Button
@@ -122,8 +122,8 @@
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="3"
             android:paddingHorizontal="16dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary"
+            android:textColor="@color/light_text_primary"
+            android:textColorHint="@color/light_text_secondary"
             android:textSize="14sp" />
 
         <Button

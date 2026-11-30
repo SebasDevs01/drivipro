@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/deep_asphalt"
+    android:background="@color/light_background"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -39,7 +39,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Versión 1.0.0"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/light_text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -76,7 +76,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_plugin_card"
+                android:background="@drawable/bg_plugin_card_light"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:padding="18dp">
@@ -85,7 +85,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="DriviPro AD Plugin"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/light_text_primary"
                     android:textSize="21sp"
                     android:textStyle="bold" />
 
@@ -100,7 +100,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Estado: 0/3 permisos listos"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/light_text_secondary"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -117,7 +117,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Permisos necesarios"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/light_text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -140,7 +140,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="12dp"
                 android:text="Completa los permisos para un funcionamiento estable."
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/light_text_secondary"
                 android:textSize="13sp" />
 
             <!-- Card 1: Optimización de batería -->
@@ -149,34 +149,54 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_plugin_card"
+                android:background="@drawable/bg_plugin_card_light"
                 android:clickable="true"
                 android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_icon_box">
+                <!-- Botón de icono con borde visible -->
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    app:icon="@drawable/ic_battery"
+                    app:iconGravity="textStart"
+                    app:iconSize="26dp"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/electric_cyan"
+                    app:backgroundTint="@color/light_pill"
+                    app:strokeColor="@color/electric_cyan"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="12dp"
+                    style="@style/Widget.Material3.Button.IconButton" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_battery" />
-                </FrameLayout>
-
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="14dp"
                     android:layout_weight="1"
-                    android:text="Optimización de batería"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Optimización de batería"
+                        android:textColor="@color/light_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Toca para configurar"
+                        android:textColor="@color/light_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -241,34 +261,53 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_plugin_card"
+                android:background="@drawable/bg_plugin_card_light"
                 android:clickable="true"
                 android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_icon_box">
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    app:icon="@drawable/ic_layers"
+                    app:iconGravity="textStart"
+                    app:iconSize="26dp"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/electric_cyan"
+                    app:backgroundTint="@color/light_pill"
+                    app:strokeColor="@color/electric_cyan"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="12dp"
+                    style="@style/Widget.Material3.Button.IconButton" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_layers" />
-                </FrameLayout>
-
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="14dp"
                     android:layout_weight="1"
-                    android:text="Permisos de superposición"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Permisos de superposición"
+                        android:textColor="@color/light_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Toca para configurar"
+                        android:textColor="@color/light_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -300,34 +339,53 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_plugin_card"
+                android:background="@drawable/bg_plugin_card_light"
                 android:clickable="true"
                 android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_icon_box">
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    app:icon="@drawable/ic_accessibility"
+                    app:iconGravity="textStart"
+                    app:iconSize="26dp"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/electric_cyan"
+                    app:backgroundTint="@color/light_pill"
+                    app:strokeColor="@color/electric_cyan"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="12dp"
+                    style="@style/Widget.Material3.Button.IconButton" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_accessibility" />
-                </FrameLayout>
-
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="14dp"
                     android:layout_weight="1"
-                    android:text="Servicios de accesibilidad"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Servicios de accesibilidad"
+                        android:textColor="@color/light_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Toca para configurar"
+                        android:textColor="@color/light_text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -357,22 +415,27 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_plugin_card"
+                android:background="@drawable/bg_plugin_card_light"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_icon_box">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_volume_up" />
-                </FrameLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    app:icon="@drawable/ic_volume_up"
+                    app:iconGravity="textStart"
+                    app:iconSize="26dp"
+                    app:iconPadding="0dp"
+                    app:iconTint="@color/electric_cyan"
+                    app:backgroundTint="@color/light_pill"
+                    app:strokeColor="@color/electric_cyan"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="12dp"
+                    style="@style/Widget.Material3.Button.IconButton" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -385,7 +448,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Notificaciones auditivas"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/light_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -393,16 +456,17 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Reproduce alertas de voz y sonido."
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/light_text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- Switch: verde ON, rojo OFF -->
                 <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/switchAudio"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:thumbTint="@color/text_primary"
-                    app:trackTint="@color/profit_green" />
+                    app:thumbTint="@color/light_card"
+                    app:trackTint="@drawable/switch_track_selector" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

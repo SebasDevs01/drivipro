@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Dark mode base colors -->
     <color name="deep_asphalt">#0B0E14</color>
     <color name="carbon_card">#151B26</color>
     <color name="subtle_border">#263042</color>
+
+    <!-- Brand colors -->
     <color name="electric_cyan">#00D2FF</color>
     <color name="profit_green">#00E676</color>
     <color name="warning_amber">#FFB300</color>
     <color name="alert_red">#FF3D57</color>
+
+    <!-- Dark mode text -->
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#94A3B8</color>
+
+    <!-- Aliases used in MainActivity.kt -->
+    <color name="green_ok">#00E676</color>
+    <color name="red_alert">#FF3D57</color>
+    <color name="orange_accent">#FFB300</color>
+
+    <!-- Light mode colors -->
+    <color name="light_background">#F4F6FA</color>
+    <color name="light_card">#FFFFFF</color>
+    <color name="light_border">#E2E8F0</color>
+    <color name="light_text_primary">#0F172A</color>
+    <color name="light_text_secondary">#64748B</color>
+    <color name="light_pill">#EDF2FB</color>
 </resources>

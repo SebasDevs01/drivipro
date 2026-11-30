@@ -66,6 +66,8 @@ jobs:
       # ── 2. Compilar DriviPro AD Plugin (Xiaomi / Honor) ──────────────────
       - name: Build AD Plugin APK
         working-directory: 'drivipro ad plugin'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew

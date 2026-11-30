@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -35,8 +36,26 @@ class AiChatActivity : AppCompatActivity() {
     private var verifiedContact: String? = null
     private val executor = Executors.newSingleThreadExecutor()
 
+    // Historial de conversación para Gemini (mantiene contexto)
+    private val conversationHistory = mutableListOf<JSONObject>()
+
     companion object {
         private const val PREF_LINKED_CONTACT = "linked_drivipro_contact"
+
+        private const val SYSTEM_PROMPT = """Eres Dani, el asistente de soporte oficial de DriviPro AD Plugin. Eres amable, cercano y conversacional — como un técnico de soporte real que habla con el conductor de forma natural, usando español latinoamericano informal. 
+        
+Cuando alguien te salude, salúdalo de vuelta de forma cálida. Cuando hagan chistes o comentarios informales, responde de manera amigable antes de ayudar con el problema técnico.
+
+Especialidades:
+- Configurar permisos en Xiaomi (MIUI/HyperOS), Honor, Huawei, Samsung, Motorola, ZTE
+- Accesibilidad, Superposición, Optimización de batería
+- Inicio automático en dispositivos OEM
+- Notificaciones auditivas del AD Plugin
+- Cuenta DriviPro y sincronización con apps de transporte (Uber, DiDi, inDrive, Yango)
+
+Si el usuario aún no ha verificado su cuenta de DriviPro, pídele amablemente que ingrese su teléfono o correo arriba, pero de forma natural en la conversación, no como un bloqueo.
+
+Responde siempre en español, de manera concisa y práctica. Nunca uses listas largas — prefiere respuestas cortas y directas como lo haría un humano en un chat de soporte."""
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,16 +79,15 @@ class AiChatActivity : AppCompatActivity() {
         verifiedContact = prefs.getString(PREF_LINKED_CONTACT, null)
         updateAccountBanner()
 
+        // Mensaje de bienvenida de Dani
         if (verifiedContact == null) {
             appendBotMessage(
-                "¡Hola! Soy el Soporte Virtual IA de DriviPro. Para poder ayudarte con tu cuenta y " +
-                    "la configuración del AD Plugin, primero vincula el número de teléfono o correo " +
-                    "electrónico registrado en tu cuenta de DriviPro en la barra superior."
+                "¡Hola! Soy Dani, tu asistente de soporte de DriviPro 👋 Estoy aquí para ayudarte con cualquier duda sobre los permisos del AD Plugin, tu teléfono o tu cuenta.\n\n" +
+                "Para ayudarte mejor con temas de tu cuenta, ingresa tu número o correo de DriviPro en la barra de arriba 😊"
             )
         } else {
             appendBotMessage(
-                "¡Hola de nuevo! Tu cuenta ($verifiedContact) está verificada. " +
-                    "¿En qué te puedo ayudar hoy con DriviPro AD Plugin?"
+                "¡Hola de nuevo! Soy Dani 👋 Tu cuenta ($verifiedContact) ya está vinculada. ¿En qué te puedo ayudar hoy?"
             )
         }
 
@@ -79,10 +97,7 @@ class AiChatActivity : AppCompatActivity() {
                 verifiedContact = input
                 prefs.edit().putString(PREF_LINKED_CONTACT, input).apply()
                 updateAccountBanner()
-                appendBotMessage(
-                    "✓ Cuenta verificada: $input. Ya puedes preguntarme cualquier duda sobre " +
-                        "permisos en Xiaomi, Honor, ZTE, Samsung, notificaciones auditivas o tu cuenta DriviPro."
-                )
+                appendBotMessage("¡Perfecto! Cuenta verificada ✅ Ya puedo ayudarte con todo sobre tu cuenta DriviPro. ¿Qué problema tienes?")
             } else {
                 tvAccountStatus.text = "Ingresa un correo válido o número de teléfono (mínimo 7 dígitos)."
                 tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
@@ -94,30 +109,26 @@ class AiChatActivity : AppCompatActivity() {
             if (query.isEmpty()) return@setOnClickListener
             etMessage.setText("")
             appendUserMessage(query)
+            requestGeminiReply(query)
+        }
 
-            if (verifiedContact == null) {
-                appendBotMessage(
-                    "⚠️ Para brindarte soporte completo sobre tu cuenta de DriviPro, primero ingresa y " +
-                        "verifica tu número de teléfono o correo vinculado arriba."
-                )
-                return@setOnClickListener
-            }
-
-            requestAiReply(query)
+        etMessage.setOnEditorActionListener { _, _, _ ->
+            btnSend.performClick()
+            true
         }
     }
 
     private fun isValidPhoneOrEmail(value: String): Boolean {
         if (value.isBlank()) return false
         if (Patterns.EMAIL_ADDRESS.matcher(value).matches()) return true
-        val digitsOnly = value.filter { it.isDigit() }
-        return digitsOnly.length in 7..15
+        val digits = value.filter { it.isDigit() }
+        return digits.length in 7..15
     }
 
     private fun updateAccountBanner() {
         val contact = verifiedContact
         if (contact != null) {
-            tvAccountStatus.text = "Cuenta DriviPro verificada: $contact"
+            tvAccountStatus.text = "✓ Cuenta DriviPro: $contact"
             tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.profit_green))
             etAccountContact.visibility = View.GONE
             btnVerifyAccount.text = "CAMBIAR"
@@ -127,32 +138,50 @@ class AiChatActivity : AppCompatActivity() {
                 etAccountContact.visibility = View.VISIBLE
                 etAccountContact.setText("")
                 btnVerifyAccount.text = "VERIFICAR"
-                tvAccountStatus.text = "Vincula tu teléfono o correo registrado en DriviPro"
+                tvAccountStatus.text = "Vincula tu teléfono o correo de DriviPro"
                 tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
-                recreate()
+                btnVerifyAccount.setOnClickListener {
+                    val input = etAccountContact.text.toString().trim()
+                    if (isValidPhoneOrEmail(input)) {
+                        verifiedContact = input
+                        prefs.edit().putString(PREF_LINKED_CONTACT, input).apply()
+                        updateAccountBanner()
+                        appendBotMessage("¡Listo! Cuenta actualizada ✅ ¿Cómo te puedo ayudar?")
+                    }
+                }
             }
         } else {
-            tvAccountStatus.text = "Vincula tu teléfono o correo registrado en DriviPro"
+            tvAccountStatus.text = "Vincula tu teléfono o correo de DriviPro"
             tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         }
     }
 
-    private fun requestAiReply(userQuery: String) {
+    private fun requestGeminiReply(userQuery: String) {
         btnSend.isEnabled = false
-        val apiKey = BuildConfig.GEMINI_API_KEY
-        if (apiKey.isBlank()) {
-            val localAnswer = generateLocalSupportReply(userQuery)
-            appendBotMessage(localAnswer)
-            btnSend.isEnabled = true
-            return
-        }
+
+        // Agregar mensaje del usuario al historial
+        conversationHistory.add(
+            JSONObject().apply {
+                put("role", "user")
+                put("parts", JSONArray().put(JSONObject().put("text", userQuery)))
+            }
+        )
 
         executor.execute {
             val reply = try {
-                callGeminiApi(apiKey, userQuery)
+                callGeminiWithHistory()
             } catch (_: Exception) {
-                generateLocalSupportReply(userQuery)
+                "Ups, tuve un problema de conexión 😅 Intenta de nuevo en un momento."
             }
+
+            // Agregar respuesta del asistente al historial
+            conversationHistory.add(
+                JSONObject().apply {
+                    put("role", "model")
+                    put("parts", JSONArray().put(JSONObject().put("text", reply)))
+                }
+            )
+
             runOnUiThread {
                 appendBotMessage(reply)
                 btnSend.isEnabled = true
@@ -160,36 +189,57 @@ class AiChatActivity : AppCompatActivity() {
         }
     }
 
-    private fun callGeminiApi(apiKey: String, userQuery: String): String {
+    private fun callGeminiWithHistory(): String {
+        val apiKey = BuildConfig.GEMINI_API_KEY
         val endpoint =
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey"
+
         val url = URL(endpoint)
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-            connectTimeout = 12000
-            readTimeout = 15000
+            connectTimeout = 15000
+            readTimeout = 20000
             doOutput = true
         }
 
-        val systemInstruction =
-            "Eres el Soporte Virtual IA oficial de DriviPro y DriviPro AD Plugin. " +
-            "El usuario tiene la cuenta verificada (${verifiedContact ?: "N/A"}). " +
-            "Responde siempre en español claro, conciso y amable. Ayuda con permisos de accesibilidad, " +
-            "superposición, optimización de batería, inicio automático en Xiaomi/MIUI/HyperOS y Honor/MagicOS, " +
-            "notificaciones auditivas y dudas sobre la app DriviPro."
+        // Contexto del usuario verificado
+        val contactContext = if (verifiedContact != null)
+            "El usuario tiene cuenta DriviPro verificada: ${verifiedContact}. "
+        else
+            "El usuario aún no ha verificado su cuenta de DriviPro. "
+
+        val systemText = "$contactContext\n\n$SYSTEM_PROMPT"
+
+        // Construir el payload con historial completo
+        val contents = JSONArray()
+        // Añadir el system prompt como primer turno del usuario/model
+        contents.put(
+            JSONObject().apply {
+                put("role", "user")
+                put("parts", JSONArray().put(JSONObject().put("text", systemText)))
+            }
+        )
+        contents.put(
+            JSONObject().apply {
+                put("role", "model")
+                put("parts", JSONArray().put(JSONObject().put("text", "Entendido. Estoy listo para ayudar como Dani.")))
+            }
+        )
+        // Añadir historial de conversación
+        for (msg in conversationHistory) {
+            contents.put(msg)
+        }
 
         val payload = JSONObject().apply {
+            put("contents", contents)
             put(
-                "contents",
-                JSONArray().put(
-                    JSONObject().put(
-                        "parts",
-                        JSONArray().put(
-                            JSONObject().put("text", "$systemInstruction\n\nUsuario: $userQuery")
-                        )
-                    )
-                )
+                "generationConfig",
+                JSONObject().apply {
+                    put("temperature", 0.85)
+                    put("maxOutputTokens", 400)
+                    put("topP", 0.95)
+                }
             )
         }
 
@@ -198,60 +248,24 @@ class AiChatActivity : AppCompatActivity() {
         }
 
         if (conn.responseCode !in 200..299) {
-            return generateLocalSupportReply(userQuery)
+            val errBody = conn.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
+            throw RuntimeException("HTTP ${conn.responseCode}: $errBody")
         }
 
         val responseText = conn.inputStream.bufferedReader().use { it.readText() }
         val json = JSONObject(responseText)
-        val candidates = json.optJSONArray("candidates") ?: return generateLocalSupportReply(userQuery)
-        if (candidates.length() == 0) return generateLocalSupportReply(userQuery)
-        val parts = candidates.getJSONObject(0)
+        val candidates = json.optJSONArray("candidates") ?: return "No obtuve respuesta del servidor."
+        if (candidates.length() == 0) return "No obtuve respuesta del servidor."
+        return candidates.getJSONObject(0)
             .getJSONObject("content")
             .getJSONArray("parts")
-        return parts.getJSONObject(0).optString("text", generateLocalSupportReply(userQuery)).trim()
+            .getJSONObject(0)
+            .optString("text", "No pude generar una respuesta.")
+            .trim()
     }
 
-    private fun generateLocalSupportReply(query: String): String {
-        val q = query.lowercase()
-        return when {
-            "xiaomi" in q || "redmi" in q || "poco" in q || "miui" in q || "hyperos" in q ->
-                "En Xiaomi/Redmi/POCO debes activar:\n" +
-                    "1. Inicio automático: Ajustes → Aplicaciones → DriviPro AD Plugin → Inicio automático.\n" +
-                    "2. Sin restricciones de batería: Ajustes → Batería → Ahorro de batería en apps → Sin restricciones.\n" +
-                    "3. Si la accesibilidad aparece bloqueada: ve a Ajustes → Aplicaciones → DriviPro AD Plugin → ⋮ (arriba derecha) → Permitir ajustes restringidos."
-            "honor" in q || "huawei" in q || "magicos" in q ->
-                "En Honor/Huawei ve a Ajustes → Aplicaciones → DriviPro AD Plugin → Lanzamiento de la app → " +
-                    "desactiva 'Gestionar automáticamente' y activa Inicio automático, Inicio secundario y Ejecutar en segundo plano."
-            "zte" in q ->
-                "En ZTE ve a Ajustes → Batería → Optimización de batería → Todas las apps → DriviPro AD Plugin → No optimizar, " +
-                    "y luego activa el Servicio de Accesibilidad en Ajustes → Accesibilidad."
-            "accesibilidad" in q || "desactiva" in q || "se cierra" in q ->
-                "Si la accesibilidad se desactiva sola, asegúrate de tener los 3 permisos en verde en la pantalla principal " +
-                    "(Optimización de batería, Superposición y Accesibilidad) y activa el Inicio automático en tu marca de teléfono."
-            "superposi" in q || "flotante" in q || "overlay" in q ->
-                "El permiso de superposición permite mostrar las tarjetas de análisis sobre Uber, DiDi, inDrive y Yango. " +
-                    "Toca la tarjeta 'Permisos de superposición' en la pantalla principal y activa el interruptor."
-            "sonido" in q || "audio" in q || "voz" in q || "auditiva" in q ->
-                "Puedes activar o desactivar las 'Notificaciones auditivas' desde el interruptor en la pantalla principal " +
-                    "del AD Plugin para escuchar alertas cuando llegue un viaje."
-            "actualiz" in q || "version" in q || "versión" in q ->
-                "Usa el botón 'BUSCAR NUEVA VERSIÓN' arriba a la derecha en la pantalla principal para comprobar si hay " +
-                    "una actualización disponible en el repositorio oficial de DriviPro."
-            else ->
-                "Entiendo tu consulta sobre '${query.take(60)}'. Para que DriviPro AD Plugin funcione al 100%:\n" +
-                    "• Verifica que los 3 permisos principales estén en 'Listo' (Optimización de batería, Superposición y Accesibilidad).\n" +
-                    "• Si usas Xiaomi o Honor, activa también el Inicio automático desde el banner amarillo.\n" +
-                    "• Si el problema persiste, dime qué marca de teléfono usas y qué error ves en pantalla."
-        }
-    }
-
-    private fun appendUserMessage(text: String) {
-        addBubble(text, isUser = true)
-    }
-
-    private fun appendBotMessage(text: String) {
-        addBubble(text, isUser = false)
-    }
+    private fun appendUserMessage(text: String) = addBubble(text, isUser = true)
+    private fun appendBotMessage(text: String) = addBubble(text, isUser = false)
 
     private fun addBubble(text: String, isUser: Boolean) {
         val tv = TextView(this).apply {

@@ -107,6 +107,7 @@ class PluginAccessibilityService : AccessibilityService() {
             putExtra("totalMinutes", minutes)
         }
         sendBroadcast(intent)
+        PluginSoundManager.playOfferAlert(applicationContext, appSource, fare)
     }
 
     private fun parseLocalizedCurrency(raw: String): Double? {

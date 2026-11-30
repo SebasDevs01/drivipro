@@ -19,7 +19,11 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _phoneController = TextEditingController();
   final _otpController = TextEditingController();
-  final _googleSignIn = GoogleSignIn();
+  final _googleSignIn = GoogleSignIn(
+    scopes: ['email'],
+    serverClientId:
+        '949821232932-inp7re25bqbiud2ehjbkltgniran6hak.apps.googleusercontent.com',
+  );
 
   String _dialCode = '+57';
   String? _verificationId;
@@ -85,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
         },
         verificationFailed: (FirebaseAuthException e) {
           setState(() => _loading = false);
-          _showError(e.message ?? 'No se pudo verificar el número.');
+          _showError(_formatAuthError(e));
         },
         codeSent: (String verificationId, int? resendToken) {
           setState(() {
@@ -142,8 +146,30 @@ class _LoginScreenState extends State<LoginScreen> {
       _goToHome();
     } catch (e) {
       setState(() => _loading = false);
-      _showError('Error al iniciar sesión con Google: $e');
+      _showError(_formatGoogleError(e));
     }
+  }
+
+  String _formatAuthError(FirebaseAuthException e) {
+    final msg = (e.message ?? '').toLowerCase();
+    if (e.code == 'operation-not-allowed' || msg.contains('region enabled')) {
+      return 'El envío de SMS para esta región aún no está habilitado en Firebase Console (Authentication → Sign-in method / SMS region policy).';
+    }
+    if (e.code == 'too-many-requests') {
+      return 'Demasiados intentos. Espera unos minutos e intenta de nuevo.';
+    }
+    if (e.code == 'invalid-phone-number') {
+      return 'Número de teléfono inválido. Verifica el código de país y los dígitos.';
+    }
+    return e.message ?? 'No se pudo verificar el número (${e.code}).';
+  }
+
+  String _formatGoogleError(Object e) {
+    final raw = e.toString();
+    if (raw.contains('ApiException: 10')) {
+      return 'Error de configuración Google (ApiException 10): verifica que el SHA-1 del APK coincida con Firebase Console y que el proveedor Google esté activo.';
+    }
+    return 'Error al iniciar sesión con Google: $e';
   }
 
   @override

@@ -14,7 +14,11 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  final _googleSignIn = GoogleSignIn();
+  final _googleSignIn = GoogleSignIn(
+    scopes: ['email'],
+    serverClientId:
+        '949821232932-inp7re25bqbiud2ehjbkltgniran6hak.apps.googleusercontent.com',
+  );
   User? _firebaseUser;
   bool _signingIn = false;
 

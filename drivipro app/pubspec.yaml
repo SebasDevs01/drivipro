@@ -35,3 +35,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/drivipro_logo.png
+    - assets/images/apps/
+    - assets/images/states/

@@ -1,9 +1,10 @@
 package com.drivipro.plugin
 
-import android.annotation.SuppressLint
+import android.Manifest
+import android.app.AlertDialog
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -11,230 +12,372 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.text.TextUtils
+import android.view.View
 import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.android.material.switchmaterial.SwitchMaterial
 
-/**
- * Pantalla de configuración de DriviPro AD Plugin para dispositivos Xiaomi (MIUI/HyperOS)
- * y Honor (MagicOS). Permite habilitar todos los permisos necesarios en pocos toques.
- */
 class MainActivity : AppCompatActivity() {
 
-    companion object {
-        const val DRIVIPRO_PACKAGE = "com.drivipro.app"
-    }
+    private lateinit var prefs: SharedPreferences
 
-    private lateinit var tvDeviceBadge: TextView
-    private lateinit var tvDriviProStatus: TextView
-    private lateinit var tvAccStatus: TextView
+    // Top bar
+    private lateinit var tvVersionDot: TextView
+    private lateinit var tvVersion: TextView
+    private lateinit var btnBuscarVersion: Button
+
+    // Status
+    private lateinit var tvEstado: TextView
+    private lateinit var tvBadgeContador: TextView
+
+    // Permission cards
+    private lateinit var cardBateria: LinearLayout
+    private lateinit var ivBateriaStatus: ImageView
+    private lateinit var tvBateriaStatus: TextView
+
+    private lateinit var cardOverlay: LinearLayout
+    private lateinit var ivOverlayStatus: ImageView
     private lateinit var tvOverlayStatus: TextView
-    private lateinit var tvBatteryStatus: TextView
+
+    private lateinit var cardAccesibilidad: LinearLayout
+    private lateinit var ivAccStatus: ImageView
+    private lateinit var tvAccStatus: TextView
+
+    // OEM banner
+    private lateinit var llXiaomiBanner: LinearLayout
+    private lateinit var tvXiaomiMsg: TextView
+    private lateinit var btnXiaomiConfig: Button
+
+    // Audio toggle
+    private lateinit var switchAudio: SwitchMaterial
+
+    // Bottom buttons
+    private lateinit var btnEstadoGlobal: Button
+    private lateinit var btnAyuda: Button
+
+    companion object {
+        const val PREFS_NAME = "plugin_prefs"
+        const val PREF_WELCOME_SHOWN = "welcome_shown"
+        const val PREF_AUDIO = "audio_notifications_enabled"
+        private const val REQ_POST_NOTIFICATIONS = 1001
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        tvDeviceBadge = findViewById(R.id.tv_device_badge)
-        tvDriviProStatus = findViewById(R.id.tv_drivipro_status)
-        tvAccStatus = findViewById(R.id.tv_acc_status)
-        tvOverlayStatus = findViewById(R.id.tv_overlay_status)
-        tvBatteryStatus = findViewById(R.id.tv_battery_status)
+        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
 
-        val manufacturer = Build.MANUFACTURER.uppercase()
-        tvDeviceBadge.text = "Dispositivo detectado: $manufacturer ${Build.MODEL}"
+        bindViews()
+        setupVersion()
+        setupOemBanner()
+        setupAudioToggle()
+        setupButtons()
+        requestNotificationPermissionIfNeeded()
 
-        findViewById<Button>(R.id.btn_open_drivipro).setOnClickListener {
-            openDriviProApp()
-        }
-
-        findViewById<Button>(R.id.btn_acc_settings).setOnClickListener {
-            startActivity(
-                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        }
-
-        findViewById<Button>(R.id.btn_overlay_settings).setOnClickListener {
-            startActivity(
-                Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        }
-
-        findViewById<Button>(R.id.btn_battery_settings).setOnClickListener {
-            requestBatteryOptimizationExemption()
-        }
-
-        findViewById<Button>(R.id.btn_autostart).setOnClickListener {
-            openOemAutoStartSettings()
-        }
-
-        findViewById<Button>(R.id.btn_oem_perms).setOnClickListener {
-            openOemOtherPermissions()
+        if (!prefs.getBoolean(PREF_WELCOME_SHOWN, false)) {
+            showPermissionsExplanationDialog()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        refreshStatuses()
+        updatePermissionStatus()
     }
 
-    private fun refreshStatuses() {
-        val driviProInstalled = isPackageInstalled(DRIVIPRO_PACKAGE)
-        if (driviProInstalled) {
-            tvDriviProStatus.text = "✓ DriviPro detectado y listo para recibir ofertas"
-            tvDriviProStatus.setTextColor(ContextCompat.getColor(this, R.color.profit_green))
-        } else {
-            tvDriviProStatus.text = "⚠ Instala primero la app principal DriviPro"
-            tvDriviProStatus.setTextColor(ContextCompat.getColor(this, R.color.warning_amber))
-        }
+    private fun bindViews() {
+        tvVersionDot = findViewById(R.id.tvVersionDot)
+        tvVersion = findViewById(R.id.tvVersion)
+        btnBuscarVersion = findViewById(R.id.btnBuscarVersion)
 
-        val accEnabled = isAccessibilityEnabled()
-        if (accEnabled) {
-            tvAccStatus.text = "Accesibilidad: ✓ Activo y leyendo en segundo plano"
-            tvAccStatus.setTextColor(ContextCompat.getColor(this, R.color.profit_green))
-            PluginKeepAliveService.start(applicationContext)
-        } else {
-            tvAccStatus.text = "Accesibilidad: ✕ Requiere activación"
-            tvAccStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
-        }
+        tvEstado = findViewById(R.id.tvEstado)
+        tvBadgeContador = findViewById(R.id.tvBadgeContador)
 
-        val overlayGranted = Settings.canDrawOverlays(this)
-        if (overlayGranted) {
-            tvOverlayStatus.text = "Superposición: ✓ Permitida"
-            tvOverlayStatus.setTextColor(ContextCompat.getColor(this, R.color.profit_green))
-        } else {
-            tvOverlayStatus.text = "Superposición: ✕ Pendiente"
-            tvOverlayStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
-        }
+        cardBateria = findViewById(R.id.cardBateria)
+        ivBateriaStatus = findViewById(R.id.ivBateriaStatus)
+        tvBateriaStatus = findViewById(R.id.tvBateriaStatus)
 
-        val batteryIgnored = isIgnoringBatteryOptimizations()
-        if (batteryIgnored) {
-            tvBatteryStatus.text = "Batería sin restricciones: ✓ Optimizado"
-            tvBatteryStatus.setTextColor(ContextCompat.getColor(this, R.color.profit_green))
-        } else {
-            tvBatteryStatus.text = "Batería sin restricciones: ⚠ Recomendado en Xiaomi/Honor"
-            tvBatteryStatus.setTextColor(ContextCompat.getColor(this, R.color.warning_amber))
+        cardOverlay = findViewById(R.id.cardOverlay)
+        ivOverlayStatus = findViewById(R.id.ivOverlayStatus)
+        tvOverlayStatus = findViewById(R.id.tvOverlayStatus)
+
+        cardAccesibilidad = findViewById(R.id.cardAccesibilidad)
+        ivAccStatus = findViewById(R.id.ivAccStatus)
+        tvAccStatus = findViewById(R.id.tvAccStatus)
+
+        llXiaomiBanner = findViewById(R.id.llXiaomiBanner)
+        tvXiaomiMsg = findViewById(R.id.tvXiaomiMsg)
+        btnXiaomiConfig = findViewById(R.id.btnXiaomiConfig)
+
+        switchAudio = findViewById(R.id.switchAudio)
+        btnEstadoGlobal = findViewById(R.id.btnEstadoGlobal)
+        btnAyuda = findViewById(R.id.btnAyuda)
+    }
+
+    private fun setupVersion() {
+        tvVersion.text = "Versión ${BuildConfig.VERSION_NAME}"
+    }
+
+    private fun setupOemBanner() {
+        val manufacturer = Build.MANUFACTURER.uppercase()
+        when {
+            manufacturer.contains("XIAOMI") ||
+                manufacturer.contains("REDMI") ||
+                manufacturer.contains("POCO") -> {
+                llXiaomiBanner.visibility = View.VISIBLE
+                tvXiaomiMsg.text =
+                    "Teléfono Xiaomi detectado: Para evitar que la accesibilidad se desactive, " +
+                    "ve a Ajustes → Aplicaciones → DriviPro AD Plugin → Inicio automático → Activar."
+                btnXiaomiConfig.setOnClickListener { openXiaomiAutoStart() }
+            }
+            manufacturer.contains("HONOR") || manufacturer.contains("HUAWEI") -> {
+                llXiaomiBanner.visibility = View.VISIBLE
+                tvXiaomiMsg.text =
+                    "Teléfono Honor/Huawei detectado: Ve a Ajustes → Aplicaciones → DriviPro AD Plugin → " +
+                    "Lanzamiento de la app → Gestionar manualmente → Activar inicio automático y ejecución en segundo plano."
+                btnXiaomiConfig.setOnClickListener { openHuaweiAutoStart() }
+            }
+            else -> {
+                llXiaomiBanner.visibility = View.GONE
+            }
         }
     }
 
-    private fun openDriviProApp() {
-        val launchIntent = packageManager.getLaunchIntentForPackage(DRIVIPRO_PACKAGE)
-        if (launchIntent != null) {
-            startActivity(launchIntent)
+    private fun setupAudioToggle() {
+        switchAudio.isChecked = prefs.getBoolean(PREF_AUDIO, true)
+        switchAudio.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(PREF_AUDIO, isChecked).apply()
+            if (isChecked) {
+                PluginSoundManager.playConfirm(this)
+            }
+        }
+    }
+
+    private fun setupButtons() {
+        btnBuscarVersion.setOnClickListener {
+            PluginVersionChecker(this).checkForUpdate()
+        }
+        btnAyuda.setOnClickListener {
+            startActivity(Intent(this, HelpActivity::class.java))
+        }
+        btnEstadoGlobal.setOnClickListener {
+            when {
+                !isBatteryOptimizationDisabled() -> openBatteryOptimization()
+                !Settings.canDrawOverlays(this) -> openOverlaySettings()
+                !isAccessibilityEnabled() -> openAccessibilitySettings()
+            }
+        }
+
+        cardBateria.setOnClickListener { openBatteryOptimization() }
+        cardOverlay.setOnClickListener { openOverlaySettings() }
+        cardAccesibilidad.setOnClickListener { openAccessibilitySettings() }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    REQ_POST_NOTIFICATIONS
+                )
+            }
+        }
+    }
+
+    // ─── Permission checks ──────────────────────────────────────────────────
+
+    private fun isBatteryOptimizationDisabled(): Boolean {
+        val pm = getSystemService(POWER_SERVICE) as? PowerManager ?: return false
+        return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    private fun isAccessibilityEnabled(): Boolean {
+        val service = "$packageName/${PluginAccessibilityService::class.java.canonicalName}"
+        val enabled = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        return TextUtils.SimpleStringSplitter(':').also { it.setString(enabled) }
+            .asSequence().any { it.equals(service, ignoreCase = true) }
+    }
+
+    private fun updatePermissionStatus() {
+        val battery = isBatteryOptimizationDisabled()
+        val overlay = Settings.canDrawOverlays(this)
+        val acc = isAccessibilityEnabled()
+        val ready = listOf(battery, overlay, acc).count { it }
+
+        tvEstado.text = "Estado: $ready/3 permisos listos"
+        tvBadgeContador.text = "$ready/3 listos"
+
+        fun applyCard(isReady: Boolean, ivStatus: ImageView, tvStatus: TextView) {
+            if (isReady) {
+                ivStatus.setImageResource(R.drawable.ic_check_circle)
+                ivStatus.setColorFilter(ContextCompat.getColor(this, R.color.profit_green))
+                tvStatus.text = "Listo"
+                tvStatus.setTextColor(ContextCompat.getColor(this, R.color.profit_green))
+            } else {
+                ivStatus.setImageResource(R.drawable.ic_warning)
+                ivStatus.setColorFilter(ContextCompat.getColor(this, R.color.alert_red))
+                tvStatus.text = "Pendiente"
+                tvStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
+            }
+        }
+
+        applyCard(battery, ivBateriaStatus, tvBateriaStatus)
+        applyCard(overlay, ivOverlayStatus, tvOverlayStatus)
+        applyCard(acc, ivAccStatus, tvAccStatus)
+
+        if (ready == 3) {
+            btnEstadoGlobal.text = "TODO LISTO ✓"
+            btnEstadoGlobal.backgroundTintList =
+                ContextCompat.getColorStateList(this, R.color.profit_green)
+            btnEstadoGlobal.setTextColor(ContextCompat.getColor(this, R.color.deep_asphalt))
+            btnEstadoGlobal.isEnabled = false
         } else {
-            Toast.makeText(
+            btnEstadoGlobal.text = "FALTAN PERMISOS"
+            btnEstadoGlobal.backgroundTintList =
+                ContextCompat.getColorStateList(this, R.color.alert_red)
+            btnEstadoGlobal.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            btnEstadoGlobal.isEnabled = true
+        }
+
+        tvVersionDot.setTextColor(
+            ContextCompat.getColor(
                 this,
-                "DriviPro no está instalado. Descárgalo desde drivipro.app",
-                Toast.LENGTH_LONG
-            ).show()
-        }
+                if (ready == 3) R.color.profit_green else R.color.warning_amber
+            )
+        )
+
+        // Start keep-alive service safely (only when app is in foreground)
+        PluginKeepAliveService.start(applicationContext)
     }
 
-    @SuppressLint("BatteryLife")
-    private fun requestBatteryOptimizationExemption() {
+    // ─── Dialogs ─────────────────────────────────────────────────────────────
+
+    private fun showPermissionsExplanationDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_permissions_explanation, null)
+        val dialog = AlertDialog.Builder(this, R.style.DialogStyle)
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+        dialogView.findViewById<TextView>(R.id.btnEntendido).setOnClickListener {
+            dialog.dismiss()
+            showWelcomeDialog()
+        }
+        dialog.show()
+    }
+
+    private fun showWelcomeDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_welcome, null)
+        val dialog = AlertDialog.Builder(this, R.style.DialogStyle)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+        dialogView.findViewById<Button>(R.id.btnVerTutorial).setOnClickListener {
+            openUrl("https://www.youtube.com/@DriviPro")
+            dialog.dismiss()
+        }
+        dialogView.findViewById<ImageView>(R.id.btnCloseWelcome).setOnClickListener {
+            dialog.dismiss()
+        }
+        dialog.show()
+        prefs.edit().putBoolean(PREF_WELCOME_SHOWN, true).apply()
+    }
+
+    // ─── OEM Intent helpers ───────────────────────────────────────────────────
+
+    private fun openBatteryOptimization() {
         try {
             val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                 data = Uri.parse("package:$packageName")
             }
             startActivity(intent)
         } catch (_: Exception) {
-            openAppDetailsSettings()
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: Exception) {}
         }
     }
 
-    /**
-     * Abre la pantalla nativa de Inicio Automático en Xiaomi (MIUI/HyperOS) u Honor/Huawei (MagicOS).
-     */
-    private fun openOemAutoStartSettings() {
-        val candidates = listOf(
-            ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
-            ComponentName("com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
-            ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
-            ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity")
-        )
-        for (component in candidates) {
-            try {
-                val intent = Intent().apply {
-                    this.component = component
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                startActivity(intent)
-                return
-            } catch (_: Exception) {
-                // Probar siguiente fabricante
+    private fun openOverlaySettings() {
+        try {
+            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
+                data = Uri.parse("package:$packageName")
             }
+            startActivity(intent)
+        } catch (_: Exception) {}
+    }
+
+    private fun openAccessibilitySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (_: Exception) {}
+    }
+
+    private fun openXiaomiAutoStart() {
+        val candidates = listOf(
+            ComponentName(
+                "com.miui.securitycenter",
+                "com.miui.permcenter.autostart.AutoStartManagementActivity"
+            ),
+            ComponentName(
+                "com.miui.securitycenter",
+                "com.miui.autostart.AutoStartManagementActivity"
+            )
+        )
+        for (cn in candidates) {
+            try {
+                startActivity(Intent().apply { component = cn })
+                return
+            } catch (_: Exception) {}
         }
         openAppDetailsSettings()
     }
 
-    /**
-     * Abre el editor de permisos avanzados de MIUI/HyperOS ("Mostrar ventanas emergentes en segundo plano").
-     */
-    private fun openOemOtherPermissions() {
-        try {
-            val intent = Intent("miui.intent.action.APP_PERM_EDITOR").apply {
-                setClassName(
-                    "com.miui.securitycenter",
-                    "com.miui.permcenter.permissions.PermissionsEditorActivity"
-                )
-                putExtra("extra_pkgname", packageName)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            startActivity(intent)
-            return
-        } catch (_: Exception) {
+    private fun openHuaweiAutoStart() {
+        val candidates = listOf(
+            ComponentName(
+                "com.huawei.systemmanager",
+                "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"
+            ),
+            ComponentName(
+                "com.huawei.systemmanager",
+                "com.huawei.systemmanager.optimize.process.ProtectActivity"
+            )
+        )
+        for (cn in candidates) {
+            try {
+                startActivity(Intent().apply { component = cn })
+                return
+            } catch (_: Exception) {}
         }
         openAppDetailsSettings()
     }
 
     private fun openAppDetailsSettings() {
-        startActivity(
-            Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.parse("package:$packageName")
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        try {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            )
+        } catch (_: Exception) {}
     }
 
-    private fun isIgnoringBatteryOptimizations(): Boolean {
-        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
-        return pm.isIgnoringBatteryOptimizations(packageName)
-    }
-
-    private fun isPackageInstalled(pkg: String): Boolean {
-        return try {
-            packageManager.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0))
-            true
-        } catch (_: Exception) {
-            try {
-                @Suppress("DEPRECATION")
-                packageManager.getPackageInfo(pkg, 0)
-                true
-            } catch (_: Exception) {
-                false
-            }
-        }
-    }
-
-    private fun isAccessibilityEnabled(): Boolean {
-        val expected = ComponentName(this, PluginAccessibilityService::class.java)
-        val enabledServices = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-
-        val splitter = TextUtils.SimpleStringSplitter(':')
-        splitter.setString(enabledServices)
-        while (splitter.hasNext()) {
-            val comp = ComponentName.unflattenFromString(splitter.next())
-            if (comp == expected) return true
-        }
-        return false
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {}
     }
 }

@@ -156,7 +156,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 Switch.adaptive(
                   value: rules.copilotEnabled,
-                  activeColor: DriviProTheme.profitGreen,
+                  activeThumbColor: DriviProTheme.profitGreen,
                   onChanged: (value) async {
                     await ref.read(permissionsProvider.notifier).refresh();
                     final perms = ref.read(permissionsProvider);

@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'providers/drivipro_providers.dart';
@@ -8,8 +9,14 @@ import 'screens/settings_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/floating_nav_bar.dart';
 
-void main() {
+/// Punto de entrada principal de DriviPro.
+/// Inicializa Firebase antes de lanzar la app.
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicializar Firebase (requiere google-services.json en android/app/)
+  await Firebase.initializeApp();
+
   runApp(const ProviderScope(child: DriviProApp()));
 }
 

@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "949821232932",
+    "project_id": "drivipro-7da9b",
+    "storage_bucket": "drivipro-7da9b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:949821232932:android:d6cc07d7e24d8f7cdd85b1",
+        "android_client_info": {
+          "package_name": "com.drivipro.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "949821232932-inp7re25bqbiud2ehjbkltgniran6hak.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC29ZSfb9FMZY1buL5eaeeoGz0ysLeF0Vo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "949821232932-inp7re25bqbiud2ehjbkltgniran6hak.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

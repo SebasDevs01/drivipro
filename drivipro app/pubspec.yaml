@@ -14,10 +14,16 @@ dependencies:
   intl: ^0.19.0
   google_fonts: ^6.2.1
 
-  # Preparado para integración de backend (Firebase Auth & Cloud Firestore)
+  # Firebase Auth & Cloud Firestore
   firebase_core: ^3.6.0
   firebase_auth: ^5.3.1
   cloud_firestore: ^5.4.4
+
+  # Google Sign-In para autenticación con cuenta Google
+  google_sign_in: ^6.2.1
+
+  # Permisos en tiempo de ejecución (overlay, notificaciones)
+  permission_handler: ^11.3.1
 
 dev_dependencies:
   flutter_test:

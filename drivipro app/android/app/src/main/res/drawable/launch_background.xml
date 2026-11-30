@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del splash screen de DriviPro (Deep Asphalt #0B0E14) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/deep_asphalt" />
+</layer-list>

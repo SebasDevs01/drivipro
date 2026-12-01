@@ -43,6 +43,21 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
   Widget build(BuildContext context) {
     final rules = ref.watch(tripRulesProvider);
 
+    ref.listen<TripRule>(tripRulesProvider, (prev, next) {
+      final kmText = next.minPricePerKm.round().toString();
+      if (_kmCtrl.text != kmText && prev?.minPricePerKm != next.minPricePerKm) {
+        _kmCtrl.text = kmText;
+      }
+      final minText = next.minPricePerMin.round().toString();
+      if (_minCtrl.text != minText && prev?.minPricePerMin != next.minPricePerMin) {
+        _minCtrl.text = minText;
+      }
+      final fareText = next.minFare.round().toString();
+      if (_fareCtrl.text != fareText && prev?.minFare != next.minFare) {
+        _fareCtrl.text = fareText;
+      }
+    });
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
       children: [

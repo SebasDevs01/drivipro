@@ -31,7 +31,7 @@ class PluginOfferReceiver : BroadcastReceiver() {
             rules = rules
         )
 
-        OverlayManager(context.applicationContext).show(result)
+        OverlayManager.getInstance(context).show(result)
         DriviProAccessibilityService.onTripAnalyzedListener?.invoke(result)
     }
 }

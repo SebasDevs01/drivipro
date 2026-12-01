@@ -31,7 +31,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        overlayManager = OverlayManager(applicationContext)
+        overlayManager = OverlayManager.getInstance(applicationContext)
 
         // Canal de eventos para enviar viajes analizados en tiempo real hacia Flutter
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
@@ -40,7 +40,9 @@ class MainActivity : FlutterActivity() {
                     eventSink = events
                     DriviProAccessibilityService.onTripAnalyzedListener = { result ->
                         mainHandler.post {
-                            eventSink?.success(result.toMap())
+                            try {
+                                eventSink?.success(result.toMap())
+                            } catch (_: Exception) {}
                         }
                     }
                 }

@@ -12,12 +12,15 @@ object PluginSoundManager {
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var pendingMessage: String? = null
 
     fun playConfirm(context: Context) {
         try {
             val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
             tg.startTone(ToneGenerator.TONE_PROP_ACK, 160)
-            Handler(Looper.getMainLooper()).postDelayed({ tg.release() }, 250)
+            Handler(Looper.getMainLooper()).postDelayed({
+                try { tg.release() } catch (_: Exception) {}
+            }, 250)
         } catch (_: Exception) {}
     }
 
@@ -28,7 +31,9 @@ object PluginSoundManager {
         try {
             val tg = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 85)
             tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 200)
-            Handler(Looper.getMainLooper()).postDelayed({ tg.release() }, 300)
+            Handler(Looper.getMainLooper()).postDelayed({
+                try { tg.release() } catch (_: Exception) {}
+            }, 300)
         } catch (_: Exception) {}
 
         speak(context.applicationContext, "Oferta detectada en $appSource")
@@ -37,15 +42,21 @@ object PluginSoundManager {
     private fun speak(appContext: Context, message: String) {
         try {
             if (tts == null) {
+                pendingMessage = message
                 tts = TextToSpeech(appContext) { status ->
                     if (status == TextToSpeech.SUCCESS) {
                         tts?.language = Locale("es", "CO")
                         ttsReady = true
-                        tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "drivipro_offer")
+                        pendingMessage?.let { pending ->
+                            pendingMessage = null
+                            tts?.speak(pending, TextToSpeech.QUEUE_FLUSH, null, "drivipro_offer")
+                        }
                     }
                 }
             } else if (ttsReady) {
                 tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "drivipro_offer")
+            } else {
+                pendingMessage = message
             }
         } catch (_: Exception) {}
     }

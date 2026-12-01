@@ -92,15 +92,13 @@ Responde siempre en español, de manera concisa y práctica. Nunca uses listas l
         }
 
         btnVerifyAccount.setOnClickListener {
-            val input = etAccountContact.text.toString().trim()
-            if (isValidPhoneOrEmail(input)) {
-                verifiedContact = input
-                prefs.edit().putString(PREF_LINKED_CONTACT, input).apply()
+            if (verifiedContact != null) {
+                verifiedContact = null
+                prefs.edit().remove(PREF_LINKED_CONTACT).apply()
+                etAccountContact.setText("")
                 updateAccountBanner()
-                appendBotMessage("¡Perfecto! Cuenta verificada ✅ Ya puedo ayudarte con todo sobre tu cuenta DriviPro. ¿Qué problema tienes?")
             } else {
-                tvAccountStatus.text = "Ingresa un correo válido o número de teléfono (mínimo 7 dígitos)."
-                tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
+                verifyAccountInput()
             }
         }
 
@@ -125,6 +123,19 @@ Responde siempre en español, de manera concisa y práctica. Nunca uses listas l
         return digits.length in 7..15
     }
 
+    private fun verifyAccountInput() {
+        val input = etAccountContact.text.toString().trim()
+        if (isValidPhoneOrEmail(input)) {
+            verifiedContact = input
+            prefs.edit().putString(PREF_LINKED_CONTACT, input).apply()
+            updateAccountBanner()
+            appendBotMessage("¡Perfecto! Cuenta verificada ✅ Ya puedo ayudarte con todo sobre tu cuenta DriviPro. ¿Qué problema tienes?")
+        } else {
+            tvAccountStatus.text = "Ingresa un correo válido o número de teléfono (mínimo 7 dígitos)."
+            tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.alert_red))
+        }
+    }
+
     private fun updateAccountBanner() {
         val contact = verifiedContact
         if (contact != null) {
@@ -132,27 +143,11 @@ Responde siempre en español, de manera concisa y práctica. Nunca uses listas l
             tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.profit_green))
             etAccountContact.visibility = View.GONE
             btnVerifyAccount.text = "CAMBIAR"
-            btnVerifyAccount.setOnClickListener {
-                verifiedContact = null
-                prefs.edit().remove(PREF_LINKED_CONTACT).apply()
-                etAccountContact.visibility = View.VISIBLE
-                etAccountContact.setText("")
-                btnVerifyAccount.text = "VERIFICAR"
-                tvAccountStatus.text = "Vincula tu teléfono o correo de DriviPro"
-                tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
-                btnVerifyAccount.setOnClickListener {
-                    val input = etAccountContact.text.toString().trim()
-                    if (isValidPhoneOrEmail(input)) {
-                        verifiedContact = input
-                        prefs.edit().putString(PREF_LINKED_CONTACT, input).apply()
-                        updateAccountBanner()
-                        appendBotMessage("¡Listo! Cuenta actualizada ✅ ¿Cómo te puedo ayudar?")
-                    }
-                }
-            }
         } else {
+            etAccountContact.visibility = View.VISIBLE
+            btnVerifyAccount.text = "VERIFICAR"
             tvAccountStatus.text = "Vincula tu teléfono o correo de DriviPro"
-            tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            tvAccountStatus.setTextColor(ContextCompat.getColor(this, R.color.light_text_secondary))
         }
     }
 
@@ -191,6 +186,9 @@ Responde siempre en español, de manera concisa y práctica. Nunca uses listas l
 
     private fun callGeminiWithHistory(): String {
         val apiKey = BuildConfig.GEMINI_API_KEY
+        if (apiKey.isBlank()) {
+            return "El servicio de asistente virtual aún no tiene configurada la clave de API en esta compilación."
+        }
         val endpoint =
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey"
 
@@ -275,7 +273,7 @@ Responde siempre en español, de manera concisa y práctica. Nunca uses listas l
             setTextColor(
                 ContextCompat.getColor(
                     this@AiChatActivity,
-                    if (isUser) R.color.deep_asphalt else R.color.text_primary
+                    if (isUser) R.color.deep_asphalt else R.color.light_text_primary
                 )
             )
             setBackgroundResource(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,15 +22,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   );
   User? _firebaseUser;
   bool _signingIn = false;
+  StreamSubscription<User?>? _authSub;
 
   @override
   void initState() {
     super.initState();
     // Verificar si ya hay sesión activa
     _firebaseUser = FirebaseAuth.instance.currentUser;
-    FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (mounted) setState(() => _firebaseUser = user);
     });
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
   }
 
   /// Inicia sesión con Google y autentica en Firebase
@@ -244,7 +252,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         Text(
-                          _firebaseUser!.email ?? '',
+                          (_firebaseUser!.email?.isNotEmpty == true)
+                              ? _firebaseUser!.email!
+                              : (_firebaseUser!.phoneNumber ?? ''),
                           style: const TextStyle(
                             fontSize: 12,
                             color: DriviProTheme.textSecondary,

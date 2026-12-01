@@ -29,10 +29,14 @@ class FirebaseSyncService {
     final db = _firestore;
     if (uid == null || db == null) return;
 
-    await db.collection('drivers').doc(uid).set({
-      'rules': rules.toMap(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    try {
+      await db.collection('drivers').doc(uid).set({
+        'rules': rules.toMap(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (_) {
+      // No bloquear la app si Firestore no está disponible u offline
+    }
   }
 
   Future<void> logAnalyzedTrip(AnalyzedTrip trip) async {
@@ -40,11 +44,15 @@ class FirebaseSyncService {
     final db = _firestore;
     if (uid == null || db == null) return;
 
-    await db
-        .collection('drivers')
-        .doc(uid)
-        .collection('analyzed_trips')
-        .doc(trip.id)
-        .set(trip.toMap());
+    try {
+      await db
+          .collection('drivers')
+          .doc(uid)
+          .collection('analyzed_trips')
+          .doc(trip.id)
+          .set(trip.toMap());
+    } catch (_) {
+      // No bloquear la app si Firestore no está disponible u offline
+    }
   }
 }

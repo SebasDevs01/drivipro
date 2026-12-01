@@ -84,14 +84,22 @@ class _LoginScreenState extends State<LoginScreen> {
         phoneNumber: fullPhone,
         timeout: const Duration(seconds: 60),
         verificationCompleted: (PhoneAuthCredential credential) async {
-          await FirebaseAuth.instance.signInWithCredential(credential);
-          _goToHome();
+          try {
+            await FirebaseAuth.instance.signInWithCredential(credential);
+            _goToHome();
+          } catch (e) {
+            if (!mounted) return;
+            setState(() => _loading = false);
+            _showError('Error al verificar automáticamente: $e');
+          }
         },
         verificationFailed: (FirebaseAuthException e) {
+          if (!mounted) return;
           setState(() => _loading = false);
           _showError(_formatAuthError(e));
         },
         codeSent: (String verificationId, int? resendToken) {
+          if (!mounted) return;
           setState(() {
             _verificationId = verificationId;
             _codeSent = true;
@@ -103,6 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
         },
       );
     } catch (e) {
+      if (!mounted) return;
       setState(() => _loading = false);
       _showError('Error al enviar código: $e');
     }

@@ -42,7 +42,7 @@ class DriviProAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        overlayManager = OverlayManager(applicationContext)
+        overlayManager = OverlayManager.getInstance(applicationContext)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {

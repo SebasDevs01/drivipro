@@ -354,23 +354,19 @@ class MainActivity : AppCompatActivity() {
 
     // ─── Navigation ───────────────────────────────────────────────────────────────
 
-    /** Abre la app DriviPro si está instalada, si no abre Play Store / web */
+    /** Abre la app DriviPro si está instalada, si no abre la descarga oficial */
     private fun openDriviPro() {
-        // 1. Intentar abrir DriviPro directamente
         val launchIntent = packageManager.getLaunchIntentForPackage(DRIVIPRO_PACKAGE)
         if (launchIntent != null) {
             startActivity(launchIntent)
             return
         }
-        // 2. Si no está instalada, abrir Play Store
-        try {
-            startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$DRIVIPRO_PACKAGE"))
-            )
-        } catch (_: Exception) {
-            // 3. Fallback: abrir web
-            openUrl("https://play.google.com/store/apps/details?id=$DRIVIPRO_PACKAGE")
-        }
+        android.widget.Toast.makeText(
+            this,
+            "DriviPro no está instalado. Abriendo descarga oficial...",
+            android.widget.Toast.LENGTH_LONG
+        ).show()
+        openUrl("https://github.com/SebasDevs01/drivipro/releases/latest/download/DriviPro.apk")
     }
 
     // ─── OEM Intent helpers ──────────────────────────────────────────────────────

@@ -38,6 +38,15 @@ class OverlayManager(private val context: Context) {
         private const val COLOR_AMBER = "#FFB300"
         private const val COLOR_RED = "#FF3D57"
         private const val COLOR_CARD_BG = "#F2151B26"
+
+        @Volatile
+        private var instance: OverlayManager? = null
+
+        fun getInstance(context: Context): OverlayManager {
+            return instance ?: synchronized(this) {
+                instance ?: OverlayManager(context.applicationContext).also { instance = it }
+            }
+        }
     }
 
     /**

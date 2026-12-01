@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/deep_asphalt"
+    android:background="@color/light_background"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Guía de configuración"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/light_text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -40,11 +40,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_plugin_card"
+        android:background="@drawable/bg_plugin_card_light"
         android:lineSpacingExtra="2dp"
         android:padding="14dp"
         android:text="Elige la marca de tu teléfono para configurarlo en 1 minuto. Si requieres ayuda, usa CHATEAR IA con tu número o correo registrado en DriviPro para soporte inmediato 24/7."
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/light_text_secondary"
         android:textSize="13sp" />
 
     <!-- 2x2 Grid of cards -->
@@ -73,7 +73,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_plugin_card"
+                    android:background="@drawable/bg_plugin_card_light"
                     android:orientation="vertical"
                     android:padding="14dp">
 
@@ -93,7 +93,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="Xiaomi, Honor y Huawei"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/light_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -103,7 +103,7 @@
                         android:layout_marginTop="6dp"
                         android:layout_weight="1"
                         android:text="Inicio automático, permisos en segundo plano y accesibilidad."
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/light_text_secondary"
                         android:textSize="12sp" />
 
                     <Button
@@ -124,7 +124,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_plugin_card"
+                    android:background="@drawable/bg_plugin_card_light"
                     android:orientation="vertical"
                     android:padding="14dp">
 
@@ -144,7 +144,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="Dispositivos ZTE"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/light_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -154,7 +154,7 @@
                         android:layout_marginTop="6dp"
                         android:layout_weight="1"
                         android:text="Guía para optimizar batería y permisos de accesibilidad en ZTE."
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/light_text_secondary"
                         android:textSize="12sp" />
 
                     <Button
@@ -183,7 +183,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_plugin_card"
+                    android:background="@drawable/bg_plugin_card_light"
                     android:orientation="vertical"
                     android:padding="14dp">
 
@@ -203,7 +203,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="Samsung y otras marcas"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/light_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -213,7 +213,7 @@
                         android:layout_marginTop="6dp"
                         android:layout_weight="1"
                         android:text="Configuración universal para Samsung, Motorola, Realme y más."
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/light_text_secondary"
                         android:textSize="12sp" />
 
                     <Button
@@ -234,7 +234,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_plugin_card"
+                    android:background="@drawable/bg_plugin_card_light"
                     android:orientation="vertical"
                     android:padding="14dp">
 
@@ -254,7 +254,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="Soporte Virtual IA"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/light_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -264,7 +264,7 @@
                         android:layout_marginTop="6dp"
                         android:layout_weight="1"
                         android:text="Pregunta cualquier duda sobre tu cuenta o permisos las 24/7 a nuestro bot IA."
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/light_text_secondary"
                         android:textSize="12sp" />
 
                     <Button

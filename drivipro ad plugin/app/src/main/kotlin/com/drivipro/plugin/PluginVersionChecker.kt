@@ -50,24 +50,30 @@ class PluginVersionChecker(private val context: Context) {
                 val assets = json.optJSONArray("assets")
 
                 var downloadUrl: String? = null
+                var assetUpdatedAt = ""
                 if (assets != null) {
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
                         if (asset.optString("name") == PLUGIN_APK_NAME) {
                             downloadUrl = asset.optString("browser_download_url")
+                            assetUpdatedAt = asset.optString("updated_at", "")
                             break
                         }
                     }
                 }
 
                 val current = BuildConfig.VERSION_NAME.trim()
-                val isNewer = isRemoteNewer(tagName, current)
+                val isNewer = isRemoteNewer(tagName, current) ||
+                    isLatestReleaseAssetNewer(assetUpdatedAt)
 
                 mainHandler.post {
                     if (isNewer && !downloadUrl.isNullOrBlank()) {
-                        promptInstall(tagName, downloadUrl)
-                    } else if (!downloadUrl.isNullOrBlank() && tagName.isBlank()) {
-                        promptInstall("Última versión", downloadUrl)
+                        val label = if (tagName.equals("latest", ignoreCase = true) || tagName.isBlank()) {
+                            "más reciente"
+                        } else {
+                            tagName
+                        }
+                        promptInstall(label, downloadUrl)
                     } else {
                         Toast.makeText(
                             context,
@@ -79,6 +85,21 @@ class PluginVersionChecker(private val context: Context) {
             } catch (_: Exception) {
                 showToast("Error de conexión al buscar actualizaciones.")
             }
+        }
+    }
+
+    private fun isLatestReleaseAssetNewer(updatedAtIso: String): Boolean {
+        if (updatedAtIso.isBlank()) return false
+        return try {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply {
+                timeZone = java.util.TimeZone.getTimeZone("UTC")
+            }
+            val remoteTimeMs = sdf.parse(updatedAtIso)?.time ?: return false
+            val pkgInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            // Margen de 2 minutos sobre la última instalación local
+            remoteTimeMs > (pkgInfo.lastUpdateTime + 120_000L)
+        } catch (_: Exception) {
+            false
         }
     }
 

@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Barra de navegación inferior flotante de 4 pestañas:
-/// Inicio, Filtros, Historial y Ajustes.
+/// Barra inferior flotante fiel a las capturas de referencia:
+/// Cápsula blanca con 4 pestañas (Inicio, Mapa, Estadísticas, Premios)
+/// y botón circular separado "+" que alterna a "X" cuando el menú Más está abierto.
 class FloatingNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final bool isMoreOpen;
+  final VoidCallback onToggleMore;
+  final bool showRewardsDot;
 
   const FloatingNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    required this.isMoreOpen,
+    required this.onToggleMore,
+    this.showRewardsDot = true,
   });
 
   static const _items = [
-    (icon: Icons.dashboard_rounded, label: 'Inicio'),
-    (icon: Icons.tune_rounded, label: 'Filtros'),
-    (icon: Icons.history_rounded, label: 'Historial'),
-    (icon: Icons.settings_rounded, label: 'Ajustes'),
+    (icon: Icons.smart_toy_rounded, label: 'Inicio'),
+    (icon: Icons.location_on_rounded, label: 'Mapa'),
+    (icon: Icons.bar_chart_rounded, label: 'Estadísticas'),
+    (icon: Icons.card_giftcard_rounded, label: 'Premios'),
   ];
 
   @override
@@ -26,72 +33,135 @@ class FloatingNavBar extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        child: Container(
-          height: 68,
-          decoration: BoxDecoration(
-            color: DriviProTheme.carbonCard.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: DriviProTheme.subtleBorder, width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(_items.length, (index) {
-              final item = _items[index];
-              final isSelected = index == currentIndex;
+        child: Row(
+          children: [
+            // Cápsula blanca de 4 pestañas
+            Expanded(
+              child: Container(
+                height: 64,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: DriviProTheme.lightSurface.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(color: DriviProTheme.lightBorder),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.10),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: List.generate(_items.length, (index) {
+                    final item = _items[index];
+                    final isSelected = !isMoreOpen && index == currentIndex;
 
-              return Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => onTap(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? DriviProTheme.electricCyan.withValues(alpha: 0.14)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          item.icon,
-                          size: 22,
-                          color: isSelected
-                              ? DriviProTheme.electricCyan
-                              : DriviProTheme.textSecondary,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          item.label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                    return Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(24),
+                        onTap: () => onTap(index),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutCubic,
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 2,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
                             color: isSelected
-                                ? DriviProTheme.electricCyan
-                                : DriviProTheme.textSecondary,
+                                ? DriviProTheme.cyanSoftBg
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Icon(
+                                    item.icon,
+                                    size: 24,
+                                    color: isSelected
+                                        ? DriviProTheme.brandBlue
+                                        : const Color(0xFF94A3B8),
+                                  ),
+                                  if (index == 3 && showRewardsDot)
+                                    Positioned(
+                                      top: -2,
+                                      right: -5,
+                                      child: Container(
+                                        width: 9,
+                                        height: 9,
+                                        decoration: BoxDecoration(
+                                          color: DriviProTheme.electricCyan,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                item.label,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? DriviProTheme.brandBlue
+                                      : const Color(0xFF94A3B8),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            // Botón circular "+" / "X" separado a la derecha
+            GestureDetector(
+              onTap: onToggleMore,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: DriviProTheme.brandGradient,
+                  boxShadow: [
+                    BoxShadow(
+                      color: DriviProTheme.brandBlue.withValues(alpha: 0.34),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
                     ),
+                  ],
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(
+                    isMoreOpen ? Icons.close_rounded : Icons.add_rounded,
+                    key: ValueKey(isMoreOpen),
+                    color: Colors.white,
+                    size: 28,
                   ),
                 ),
-              );
-            }),
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );

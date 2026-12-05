@@ -1,368 +1,632 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import '../models/analyzed_trip.dart';
 import '../providers/drivipro_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/drivipro_ui_components.dart';
+import '../widgets/festive_decorations.dart';
+import 'rules_screen.dart';
+import 'settings_screen.dart';
 
-/// Dashboard principal de DriviPro:
-/// - Interruptor maestro "Activar Copiloto"
-/// - Estado de permisos en tiempo real (indicadores verde/rojo)
-/// - Tarjetas resumen de ganancias y viajes filtrados hoy
+/// Pestaña 0 (Inicio):
+/// Combina la nueva interfaz clara de DriviPro (selección 2x2 de plataformas,
+/// banner promocional y botones flotantes de Primeros Pasos / Asistente)
+/// conservando íntegro el interruptor maestro del copiloto, permisos y prueba flotante.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  String _formatCop(double value) {
-    final fmt = NumberFormat.currency(
-      locale: 'es_CO',
-      symbol: '\$',
-      decimalDigits: 0,
+  static const _platforms = [
+    (
+      id: 'indrive',
+      name: 'inDrive',
+      asset: 'assets/images/apps/indrive.png',
+      activeBg: Color(0xFFA7F300),
+      activeFg: Color(0xFF0F172A),
+    ),
+    (
+      id: 'didi',
+      name: 'DiDi',
+      asset: 'assets/images/apps/didi.png',
+      activeBg: Color(0xFFFF8C00),
+      activeFg: Colors.white,
+    ),
+    (
+      id: 'uber',
+      name: 'Uber',
+      asset: 'assets/images/apps/uber.png',
+      activeBg: Color(0xFF0F172A),
+      activeFg: Colors.white,
+    ),
+    (
+      id: 'yango',
+      name: 'Yango',
+      asset: 'assets/images/apps/yango.png',
+      activeBg: Color(0xFFE11D48),
+      activeFg: Colors.white,
+    ),
+  ];
+
+  void _openRules(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const DriviProSubPageScaffold(
+          title: 'Parámetros de Rentabilidad',
+          useDarkSurface: true,
+          child: RulesScreen(),
+        ),
+      ),
     );
-    return fmt.format(value);
+  }
+
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const DriviProSubPageScaffold(
+          title: 'Permisos y Ajustes',
+          useDarkSurface: true,
+          child: SettingsScreen(),
+        ),
+      ),
+    );
+  }
+
+  void _openProvisionalModal(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required String phaseNote,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => DriviProProvisionalScreen(
+          title: title,
+          subtitle: subtitle,
+          icon: icon,
+          phaseNote: phaseNote,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rules = ref.watch(tripRulesProvider);
     final permissions = ref.watch(permissionsProvider);
-    final history = ref.watch(tripHistoryProvider);
+    final selectedPlatforms = ref.watch(selectedPlatformsProvider);
+    final festiveEnabled = ref.watch(festiveThemeProvider);
 
-    final now = DateTime.now();
-    final todayTrips = history.where((t) {
-      return t.analyzedAt.year == now.year &&
-          t.analyzedAt.month == now.month &&
-          t.analyzedAt.day == now.day;
-    }).toList();
-
-    final acceptedToday =
-        todayTrips.where((t) => t.verdict == TripVerdict.accept).toList();
-    final projectedEarnings =
-        acceptedToday.fold<double>(0.0, (sum, t) => sum + t.fare);
-
-    return RefreshIndicator(
-      color: DriviProTheme.electricCyan,
-      backgroundColor: DriviProTheme.carbonCard,
-      onRefresh: () => ref.read(permissionsProvider.notifier).refresh(),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
-        children: [
-          // Encabezado de marca
-          Row(
+    return Stack(
+      children: [
+        RefreshIndicator(
+          color: DriviProTheme.brandBlue,
+          backgroundColor: DriviProTheme.lightSurface,
+          onRefresh: () => ref.read(permissionsProvider.notifier).refresh(),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              festiveEnabled ? 34 : 18,
+              20,
+              120,
+            ),
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  gradient: DriviProTheme.brandGradient,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.speed_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Encabezado oficial DriviPro
+              Row(
                 children: [
-                  Text(
-                    'DriviPro',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: DriviProTheme.textPrimary,
-                    ),
+                  Image.asset(
+                    'assets/images/drivipro_logo.png',
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.contain,
                   ),
-                  Text(
-                    'Copiloto de rentabilidad en tiempo real',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: DriviProTheme.textSecondary,
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'DriviPro',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6,
+                            color: DriviProTheme.lightTextPrimary,
+                          ),
+                        ),
+                        Text(
+                          'Tu copiloto inteligente: menos lío, más ganancia',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: DriviProTheme.lightTextSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 22),
+              const SizedBox(height: 12),
 
-          // Tarjeta Interruptor Maestro ("Activar Copiloto")
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: DriviProTheme.carbonCard,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: rules.copilotEnabled
-                    ? DriviProTheme.profitGreen
-                    : DriviProTheme.subtleBorder,
-                width: rules.copilotEnabled ? 1.5 : 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: rules.copilotEnabled
-                                  ? DriviProTheme.profitGreen
-                                  : DriviProTheme.alertRed,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            rules.copilotEnabled
-                                ? 'COPILOTO ACTIVO'
-                                : 'COPILOTO EN PAUSA',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                              color: rules.copilotEnabled
-                                  ? DriviProTheme.profitGreen
-                                  : DriviProTheme.textSecondary,
-                            ),
-                          ),
-                        ],
+              // Pill Código promocional (provisional Fase 2G)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => _openProvisionalModal(
+                    context,
+                    title: 'Código promocional',
+                    subtitle:
+                        'Canjea códigos promocionales o de invitación para sumar días gratis.',
+                    icon: Icons.confirmation_number_outlined,
+                    phaseNote:
+                        'Validación y canje de códigos se conectarán en la Fase 2G.',
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: DriviProTheme.cyanSoftBg,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: DriviProTheme.electricCyan.withValues(alpha: 0.45),
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Activar Copiloto',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: DriviProTheme.textPrimary,
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.local_offer_rounded,
+                          size: 15,
+                          color: DriviProTheme.brandBlue,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Código promocional',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: DriviProTheme.deepCyanText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Sección Aplicaciones de transporte (Grid 2x2)
+              const Row(
+                children: [
+                  Icon(
+                    Icons.directions_car_filled_outlined,
+                    size: 18,
+                    color: DriviProTheme.lightTextPrimary,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'Aplicaciones de transporte',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: DriviProTheme.lightTextPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _platforms.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.25,
+                ),
+                itemBuilder: (context, index) {
+                  final p = _platforms[index];
+                  final isSelected = selectedPlatforms.contains(p.id);
+
+                  return GestureDetector(
+                    onTap: () => ref
+                        .read(selectedPlatformsProvider.notifier)
+                        .togglePlatform(p.id),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? p.activeBg
+                            : DriviProTheme.lightSurface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: isSelected
+                              ? p.activeBg
+                              : DriviProTheme.lightBorder,
+                          width: isSelected ? 1.5 : 1,
+                        ),
+                        boxShadow: DriviProTheme.softCardShadow,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(17),
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: CardSnowHeader(enabled: festiveEnabled),
+                            ),
+                            if (isSelected)
+                              const Positioned(
+                                top: 10,
+                                right: 10,
+                                child: CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: Colors.white,
+                                  child: Icon(
+                                    Icons.check_rounded,
+                                    size: 16,
+                                    color: DriviProTheme.lightTextPrimary,
+                                  ),
+                                ),
+                              ),
+                            Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Image.asset(
+                                      p.asset,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    p.name,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: isSelected
+                                          ? p.activeFg
+                                          : DriviProTheme.lightTextPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Lee Uber, DiDi, inDrive y Yango automáticamente en pantalla.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: DriviProTheme.textSecondary,
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 14),
+
+              // Banner aviso + botón Configurar parámetros para iniciar
+              if (selectedPlatforms.isNotEmpty) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: DriviProTheme.cyanSoftBg,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: DriviProTheme.electricCyan.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: DriviProTheme.brandBlue,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Configura tus tarifas una sola vez para poder iniciar',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: DriviProTheme.deepCyanText,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                Switch.adaptive(
-                  value: rules.copilotEnabled,
-                  activeThumbColor: DriviProTheme.profitGreen,
-                  onChanged: (value) async {
-                    await ref.read(permissionsProvider.notifier).refresh();
-                    final perms = ref.read(permissionsProvider);
-                    if (value && !perms.allGranted && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Activa primero los permisos de Accesibilidad y Superposición.',
-                          ),
-                        ),
-                      );
-                    }
-                    await ref
-                        .read(tripRulesProvider.notifier)
-                        .toggleCopilot(value);
-                  },
-                ),
+                const SizedBox(height: 10),
               ],
-            ),
-          ),
-          const SizedBox(height: 16),
 
-          // Estado de Permisos en tiempo real (Verde / Rojo)
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: DriviProTheme.carbonCard,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: DriviProTheme.subtleBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              DriviProGradientButton(
+                label: 'Configurar parámetros para iniciar',
+                icon: Icons.tune_rounded,
+                onPressed: () => _openRules(context),
+              ),
+              const SizedBox(height: 16),
+
+              // Tarjeta oscura destacada: Motor Copiloto Activo (funcionalidad real)
+              DriviProDarkCard(
+                child: Row(
                   children: [
-                    const Text(
-                      'Permisos del Sistema',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: DriviProTheme.textPrimary,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: rules.copilotEnabled
+                                      ? DriviProTheme.profitGreen
+                                      : DriviProTheme.alertRed,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                rules.copilotEnabled
+                                    ? 'COPILOTO ACTIVO'
+                                    : 'COPILOTO EN PAUSA',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.8,
+                                  color: rules.copilotEnabled
+                                      ? DriviProTheme.profitGreen
+                                      : DriviProTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Activar Copiloto',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Evalúa ofertas en pantalla con el semáforo flotante.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: DriviProTheme.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    TextButton.icon(
-                      onPressed: () =>
-                          ref.read(permissionsProvider.notifier).refresh(),
-                      icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: const Text('Verificar'),
+                    Switch.adaptive(
+                      value: rules.copilotEnabled,
+                      activeThumbColor: DriviProTheme.profitGreen,
+                      onChanged: (value) async {
+                        await ref.read(permissionsProvider.notifier).refresh();
+                        final perms = ref.read(permissionsProvider);
+                        if (value && !perms.allGranted && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Activa primero los permisos de Accesibilidad y Superposición.',
+                              ),
+                            ),
+                          );
+                        }
+                        await ref
+                            .read(tripRulesProvider.notifier)
+                            .toggleCopilot(value);
+                      },
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                _PermissionTile(
-                  title: 'Lectura de Pantalla (Accesibilidad)',
-                  granted: permissions.accessibilityGranted,
-                  onPressed: () => ref
-                      .read(nativeBridgeProvider)
-                      .openAccessibilitySettings(),
-                ),
-                const Divider(color: DriviProTheme.subtleBorder, height: 18),
-                _PermissionTile(
-                  title: 'Tarjeta Flotante (Superposición)',
-                  granted: permissions.overlayGranted,
-                  onPressed: () =>
-                      ref.read(nativeBridgeProvider).openOverlaySettings(),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Métricas de hoy (Ganancias estimadas + Viajes filtrados)
-          Row(
-            children: [
-              Expanded(
-                child: _MetricCard(
-                  label: 'Ganancias Hoy (Verdes)',
-                  value: _formatCop(projectedEarnings),
-                  accent: DriviProTheme.profitGreen,
-                  icon: Icons.attach_money_rounded,
-                ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _MetricCard(
-                  label: 'Viajes Analizados Hoy',
-                  value: '${todayTrips.length}',
-                  accent: DriviProTheme.electricCyan,
-                  icon: Icons.analytics_rounded,
+              const SizedBox(height: 14),
+
+              // Estado resumido de Permisos + Acceso rápido a Prueba Flotante
+              DriviProCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Estado del Sistema',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: DriviProTheme.lightTextPrimary,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _openSettings(context),
+                          icon: const Icon(Icons.settings_outlined, size: 16),
+                          label: const Text('Configurar'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    _PermissionCompactRow(
+                      label: 'Accesibilidad',
+                      granted: permissions.accessibilityGranted,
+                      onTap: () => ref
+                          .read(nativeBridgeProvider)
+                          .openAccessibilitySettings(),
+                    ),
+                    const Divider(color: DriviProTheme.lightBorder, height: 18),
+                    _PermissionCompactRow(
+                      label: 'Superposición',
+                      granted: permissions.overlayGranted,
+                      onTap: () =>
+                          ref.read(nativeBridgeProvider).openOverlaySettings(),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          try {
+                            await ref
+                                .read(nativeBridgeProvider)
+                                .showTestOverlay();
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(e.toString())),
+                              );
+                            }
+                          }
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: DriviProTheme.brandBlue,
+                          side: const BorderSide(
+                            color: DriviProTheme.electricCyan,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        icon: const Icon(Icons.bolt_rounded, size: 18),
+                        label: const Text(
+                          'Probar Tarjeta Flotante',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+        ),
 
-          // Botón de prueba rápida del Overlay nativo o simulación en Dart
-          SizedBox(
-            height: 52,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: DriviProTheme.brandGradient,
-                borderRadius: BorderRadius.circular(16),
+        // Dos botones flotantes circulares a la derecha inferior (Cohete + Soporte)
+        Positioned(
+          right: 16,
+          bottom: 102,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _FloatingSideCircle(
+                    filled: true,
+                    icon: Icons.rocket_launch_rounded,
+                    tooltip: 'Primeros Pasos',
+                    onTap: () => _openProvisionalModal(
+                      context,
+                      title: 'Primeros Pasos',
+                      subtitle:
+                          'Tutoriales paso a paso para instalar DriviPro, AD Plugin, permisos Xiaomi/Honor/ZTE y zonas.',
+                      icon: Icons.rocket_launch_rounded,
+                      phaseNote:
+                          'Guía interactiva completa con videos en Fase 2H.',
+                    ),
+                  ),
+                  if (festiveEnabled)
+                    const Positioned(
+                      top: -7,
+                      right: -2,
+                      child: SantaHatAccent(enabled: true),
+                    ),
+                ],
               ),
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                onPressed: () async {
-                  final simulated = TripCalculator.evaluate(
-                    appSource: 'Uber Driver (Demo)',
-                    fare: 18500,
-                    pickupKm: 1.2,
-                    tripKm: 5.0,
-                    totalMinutes: 14,
-                    rules: rules,
-                  );
-                  await ref
-                      .read(tripHistoryProvider.notifier)
-                      .addTrip(simulated);
-
-                  try {
-                    await ref.read(nativeBridgeProvider).showTestOverlay();
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(e.toString())),
-                      );
-                    }
-                  }
-                },
-                icon: const Icon(Icons.bolt_rounded, color: Colors.white),
-                label: const Text(
-                  'Probar Tarjeta Flotante',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
+              const SizedBox(height: 10),
+              _FloatingSideCircle(
+                filled: false,
+                icon: Icons.support_agent_rounded,
+                tooltip: 'Asistente / Soporte',
+                onTap: () => _openProvisionalModal(
+                  context,
+                  title: 'Soporte Virtual con IA',
+                  subtitle:
+                      'Asistente de soporte DriviPro para resolver dudas sobre tu cuenta, permisos y configuración.',
+                  icon: Icons.support_agent_rounded,
+                  phaseNote:
+                      'Chat IA conectado con backend seguro en Fase 2H.',
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _PermissionTile extends StatelessWidget {
-  final String title;
+class _PermissionCompactRow extends StatelessWidget {
+  final String label;
   final bool granted;
-  final VoidCallback onPressed;
+  final VoidCallback onTap;
 
-  const _PermissionTile({
-    required this.title,
+  const _PermissionCompactRow({
+    required this.label,
     required this.granted,
-    required this.onPressed,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final statusColor =
-        granted ? DriviProTheme.profitGreen : DriviProTheme.alertRed;
-
     return Row(
       children: [
         Icon(
-          granted ? Icons.check_circle_rounded : Icons.error_rounded,
-          color: statusColor,
-          size: 20,
+          granted ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+          size: 18,
+          color: granted
+              ? DriviProTheme.profitGreenDark
+              : DriviProTheme.alertRed,
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: DriviProTheme.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                granted ? 'Activo y listo' : 'Requiere activación',
-                style: TextStyle(color: statusColor, fontSize: 12),
-              ),
-            ],
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: DriviProTheme.lightTextPrimary,
+            ),
           ),
         ),
-        if (!granted)
-          OutlinedButton(
-            onPressed: onPressed,
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: DriviProTheme.electricCyan),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        if (granted)
+          const Text(
+            'Activo',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: DriviProTheme.profitGreenDark,
             ),
+          )
+        else
+          InkWell(
+            onTap: onTap,
             child: const Text(
-              'Activar',
-              style: TextStyle(color: DriviProTheme.electricCyan, fontSize: 12),
+              'Activar >',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: DriviProTheme.brandBlue,
+              ),
             ),
           ),
       ],
@@ -370,50 +634,49 @@ class _PermissionTile extends StatelessWidget {
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color accent;
+class _FloatingSideCircle extends StatelessWidget {
+  final bool filled;
   final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
 
-  const _MetricCard({
-    required this.label,
-    required this.value,
-    required this.accent,
+  const _FloatingSideCircle({
+    required this.filled,
     required this.icon,
+    required this.tooltip,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: DriviProTheme.carbonCard,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: DriviProTheme.subtleBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: accent, size: 22),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: DriviProTheme.textPrimary,
-            ),
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: filled ? DriviProTheme.brandGradient : null,
+            color: filled ? null : DriviProTheme.lightSurface,
+            border: filled
+                ? Border.all(color: Colors.white, width: 2)
+                : Border.all(color: DriviProTheme.electricCyan, width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.14),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: DriviProTheme.textSecondary,
-            ),
+          child: Icon(
+            icon,
+            color: filled ? Colors.white : DriviProTheme.brandBlue,
+            size: 24,
           ),
-        ],
+        ),
       ),
     );
   }

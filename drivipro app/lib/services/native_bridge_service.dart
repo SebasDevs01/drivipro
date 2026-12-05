@@ -22,14 +22,23 @@ class NativeBridgeService {
   static const EventChannel _eventChannel =
       EventChannel('com.drivipro.app/trips_stream');
 
-  /// Stream continuo con cada viaje analizado por DriviProAccessibilityService.
+  /// Identifica ofertas simuladas para que no contaminen historial ni estadísticas.
+  static bool isDemoSource(String appSource) =>
+      appSource.toUpperCase().contains('(DEMO)');
+
+  bool _isTestOverlayTrip(AnalyzedTrip trip) => isDemoSource(trip.appSource);
+
+  /// Stream continuo con cada viaje real analizado por DriviProAccessibilityService.
   Stream<AnalyzedTrip> get analyzedTripsStream {
-    return _eventChannel.receiveBroadcastStream().map((dynamic payload) {
-      if (payload is Map) {
-        return AnalyzedTrip.fromMap(payload);
-      }
-      throw const FormatException('Formato de viaje inválido desde Kotlin');
-    });
+    return _eventChannel
+        .receiveBroadcastStream()
+        .map((dynamic payload) {
+          if (payload is Map) {
+            return AnalyzedTrip.fromMap(payload);
+          }
+          throw const FormatException('Formato de viaje inválido desde Kotlin');
+        })
+        .where((trip) => !_isTestOverlayTrip(trip));
   }
 
   /// Consulta en tiempo real si Accesibilidad y Superposición están activos.
@@ -79,21 +88,25 @@ class NativeBridgeService {
     } catch (_) {}
   }
 
-  /// Dispara una tarjeta flotante de prueba sobre la pantalla.
+  /// Dispara una tarjeta flotante de prueba sobre la pantalla sin registrarla en historial.
   Future<void> showTestOverlay({
     double fare = 18500,
     double pickupKm = 1.2,
     double tripKm = 5.0,
     double totalMinutes = 14,
-    String appSource = 'Uber Driver',
+    String appSource = 'Uber Driver (Demo)',
   }) async {
+    final trimmed = appSource.trim();
+    final baseSource = trimmed.isEmpty ? 'Uber Driver' : trimmed;
+    final demoAppSource =
+        isDemoSource(baseSource) ? baseSource : '$baseSource (Demo)';
     try {
       await _methodChannel.invokeMethod('showTestOverlay', {
         'fare': fare,
         'pickupKm': pickupKm,
         'tripKm': tripKm,
         'totalMinutes': totalMinutes,
-        'appSource': appSource,
+        'appSource': demoAppSource,
       });
     } on PlatformException catch (e) {
       throw Exception(e.message ?? 'Error al mostrar overlay de prueba');

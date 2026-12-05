@@ -15,8 +15,73 @@ final firebaseSyncProvider = Provider<FirebaseSyncService>(
   (ref) => FirebaseSyncService(),
 );
 
-/// Índice de la pestaña activa en FloatingNavBar (0: Inicio, 1: Filtros, 2: Historial, 3: Ajustes).
+/// Índice de la pestaña activa en FloatingNavBar (0: Inicio, 1: Mapa, 2: Estadísticas, 3: Premios).
 final navIndexProvider = StateProvider<int>((ref) => 0);
+
+/// Estado de apertura del menú flotante "+" (Más).
+final moreMenuOpenProvider = StateProvider<bool>((ref) => false);
+
+/// Controla la decoración navideña temporal (nieve, guirnaldas y gorro en cohete).
+class FestiveThemeNotifier extends StateNotifier<bool> {
+  static const _prefsKey = 'drivipro_festive_theme_v1';
+
+  FestiveThemeNotifier() : super(true) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getBool(_prefsKey);
+    if (stored != null) {
+      state = stored;
+    }
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    state = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefsKey, enabled);
+  }
+
+  Future<void> toggle() => setEnabled(!state);
+}
+
+final festiveThemeProvider =
+    StateNotifierProvider<FestiveThemeNotifier, bool>((ref) {
+  return FestiveThemeNotifier();
+});
+
+/// Plataformas seleccionadas visualmente en Inicio (inDrive, DiDi, Uber, Yango).
+class SelectedPlatformsNotifier extends StateNotifier<Set<String>> {
+  static const _prefsKey = 'drivipro_selected_platforms_v1';
+
+  SelectedPlatformsNotifier() : super(const {}) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_prefsKey);
+    if (saved != null) {
+      state = saved.toSet();
+    }
+  }
+
+  Future<void> togglePlatform(String id) async {
+    final next = Set<String>.from(state);
+    if (!next.add(id)) {
+      next.remove(id);
+    }
+    state = next;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_prefsKey, next.toList());
+  }
+}
+
+final selectedPlatformsProvider =
+    StateNotifierProvider<SelectedPlatformsNotifier, Set<String>>((ref) {
+  return SelectedPlatformsNotifier();
+});
 
 /// Estado de permisos nativos de Android en tiempo real.
 class PermissionsNotifier extends StateNotifier<NativePermissionsStatus> {
@@ -105,6 +170,7 @@ class TripHistoryNotifier extends StateNotifier<List<AnalyzedTrip>> {
           }
         })
         .whereType<AnalyzedTrip>()
+        .where((trip) => !NativeBridgeService.isDemoSource(trip.appSource))
         .toList();
     state = loaded;
   }
@@ -117,6 +183,7 @@ class TripHistoryNotifier extends StateNotifier<List<AnalyzedTrip>> {
   }
 
   Future<void> addTrip(AnalyzedTrip trip) async {
+    if (NativeBridgeService.isDemoSource(trip.appSource)) return;
     final updated = [trip, ...state].take(100).toList();
     state = updated;
     final prefs = await SharedPreferences.getInstance();

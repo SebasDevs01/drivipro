@@ -1,4 +1,4 @@
-name: Build DriviPro APKs
+﻿name: Build DriviPro APKs
 
 on:
   push:
@@ -8,9 +8,15 @@ on:
       - 'drivipro ad plugin/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publicar los APKs en GitHub Release latest'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -34,7 +40,6 @@ jobs:
           channel: 'stable'
           cache: true
 
-      # ── 0. Restaurar debug.keystore fijo (para que coincida con SHA-1 de Firebase) ──
       - name: Restore debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
@@ -42,12 +47,11 @@ jobs:
           if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
             mkdir -p ~/.android
             echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
-            echo "✅ debug.keystore restaurado desde GitHub Secrets"
+            echo "debug.keystore restaurado"
           else
-            echo "⚠️ DEBUG_KEYSTORE_BASE64 no está configurado; Google Sign-In fallará con ApiException 10"
+            echo "DEBUG_KEYSTORE_BASE64 no está configurado; Google Sign-In podría fallar"
           fi
 
-      # ── 1. Compilar DriviPro App (Flutter + Kotlin) ──────────────────────
       - name: Get Flutter dependencies
         working-directory: 'drivipro app'
         run: flutter pub get
@@ -63,7 +67,6 @@ jobs:
           chmod +x android/gradlew
           flutter build apk --debug
 
-      # ── 2. Compilar DriviPro AD Plugin (Xiaomi / Honor) ──────────────────
       - name: Build AD Plugin APK
         working-directory: 'drivipro ad plugin'
         env:
@@ -73,7 +76,6 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      # ── 3. Renombrar APKs para descarga limpia ───────────────────────────
       - name: Prepare release APKs
         run: |
           mkdir -p release-apks
@@ -87,7 +89,21 @@ jobs:
           path: release-apks/*.apk
           retention-days: 30
 
-      # ── 4. Publicar en GitHub Releases (descarga directa desde la web) ───
+  publish:
+    name: Publish DriviPro Release
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: drivipro-apks
+          path: release-apks
+
       - name: Publish to GitHub Release (latest)
         uses: softprops/action-gh-release@v2
         with:
